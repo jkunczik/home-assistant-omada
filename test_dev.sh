@@ -17,7 +17,7 @@ case "${HOST_ARCH}" in
 esac
 
 # Read defaults from Omada Dev/config.yaml
-DEFAULT_VERSION="$(sed -nE 's/^version:[[:space:]]*["'\'']?([^"'\''[:space:]]+)["'\'']?/\1/p' "${CONFIG_FILE}" | head -n 1 | sed -E 's/-ha[0-9]+$//')"
+DEFAULT_VERSION="$(sed -nE 's/^version:[[:space:]]*["'\'']?([^"'\''[:space:]]+)["'\'']?.*$/\1/p' "${CONFIG_FILE}" | head -n 1 | sed -E 's/-ha[0-9]+$//')"
 DEFAULT_VERSION="${DEFAULT_VERSION:-beta-6.4.0.41}"
 
 DEFAULT_UPGRADE_HTTPS_PORT="$(sed -nE 's/^[[:space:]]*upgrade_https_port:[[:space:]]*([0-9]+)[[:space:]]*$/\1/p' "${CONFIG_FILE}" | head -n 1)"
