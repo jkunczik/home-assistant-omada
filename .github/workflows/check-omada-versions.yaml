@@ -5,26 +5,30 @@ on:
     branches:
       - master
 
+permissions:
+  contents: read
+
 jobs:
   check-omada-versions:
     runs-on: ubuntu-24.04
     strategy:
+      fail-fast: false
       matrix:
-        target: ["Beta", "Dev", "Stable v6", "Stable v6 (HA OS)"]
+        target: ["Beta", "Dev", "Stable v6", "Stable v6 (HA OS)", "Stable v6 NO-AVX"]
 
     steps:
       - name: Checkout the code
         uses: actions/checkout@v4
-        with:
-          submodules: true
 
       - name: Extract Version and Set Tag
         id: extract_version
+        env:
+          TARGET: ${{ matrix.target }}
         run: |
-          VERSION_HA=$(yq '.version' "Omada ${{ matrix.target }}/config.yaml")
-          VERSION_OMADA=$(echo $VERSION_HA | sed -E 's/-ha[0-9]+$//')
-          echo "VERSION_OMADA=$VERSION_OMADA" >> $GITHUB_ENV
-          echo "Target ${{ matrix.target }} VERSION_OMADA: $VERSION_OMADA"
+          VERSION_HA=$(yq '.version' "Omada ${TARGET}/config.yaml")
+          VERSION_OMADA=$(echo "$VERSION_HA" | sed -E 's/-ha[0-9]+$//')
+          echo "VERSION_OMADA=$VERSION_OMADA" >> "$GITHUB_ENV"
+          echo "Target ${TARGET} VERSION_OMADA: $VERSION_OMADA"
 
       - name: Check Omada Version Availability
         uses: ./.github/actions/version-checks

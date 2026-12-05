@@ -5,6 +5,9 @@ on:
     branches:
       - master
 
+permissions:
+  contents: read
+
 jobs:
   build-and-push:
     runs-on: ubuntu-24.04
@@ -16,8 +19,6 @@ jobs:
     steps:
       - name: Checkout the code
         uses: actions/checkout@v4
-        with:
-          submodules: true
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -30,31 +31,42 @@ jobs:
 
       - name: Set Build Variables
         id: vars
+        env:
+          TARGET: ${{ matrix.target }}
         run: |
-          TARGET="${{ matrix.target }}"
-
           # BUILD_CONTEXT is always "Omada Dev" now that we use direct Dockerfiles
-          echo "BUILD_CONTEXT=Omada Dev" >> $GITHUB_ENV
+          echo "BUILD_CONTEXT=Omada Dev" >> "$GITHUB_ENV"
 
-          if [[ "$TARGET" == "stable-no-avx" ]]; then
-            DIR_NAME="Omada Stable v6 NO-AVX"
-            DOCKERFILE_PATH="Omada Dev/noavx.dockerfile"
-            PLATFORMS="linux/amd64"
-          elif [[ "$TARGET" == "stable-v6-haos" ]]; then
-            DIR_NAME="Omada Stable v6 (HA OS)"
-            DOCKERFILE_PATH="Omada Dev/haos.dockerfile"
-            PLATFORMS="linux/arm64"
-          else
-            # Standard capitalization logic for other targets
-            CAPITALIZED=$(echo "$TARGET" | tr '-' ' ' | awk '{print toupper(substr($0,1,1)) tolower(substr($0,2))}')
-            DIR_NAME="Omada $CAPITALIZED"
-            DOCKERFILE_PATH="Omada Dev/Dockerfile"
-            PLATFORMS="linux/amd64,linux/arm64"
-          fi
+          case "$TARGET" in
+            beta)
+              DIR_NAME="Omada Beta"
+              DOCKERFILE_PATH="Omada Dev/Dockerfile"
+              PLATFORMS="linux/amd64,linux/arm64"
+              ;;
+            stable-v6)
+              DIR_NAME="Omada Stable v6"
+              DOCKERFILE_PATH="Omada Dev/Dockerfile"
+              PLATFORMS="linux/amd64,linux/arm64"
+              ;;
+            stable-no-avx)
+              DIR_NAME="Omada Stable v6 NO-AVX"
+              DOCKERFILE_PATH="Omada Dev/noavx.dockerfile"
+              PLATFORMS="linux/amd64"
+              ;;
+            stable-v6-haos)
+              DIR_NAME="Omada Stable v6 (HA OS)"
+              DOCKERFILE_PATH="Omada Dev/haos.dockerfile"
+              PLATFORMS="linux/arm64"
+              ;;
+            *)
+              echo "Unknown target: $TARGET" >&2
+              exit 1
+              ;;
+          esac
 
-          echo "DIR_NAME=$DIR_NAME" >> $GITHUB_ENV
-          echo "DOCKERFILE_PATH=$DOCKERFILE_PATH" >> $GITHUB_ENV
-          echo "PLATFORMS=$PLATFORMS" >> $GITHUB_ENV
+          echo "DIR_NAME=$DIR_NAME" >> "$GITHUB_ENV"
+          echo "DOCKERFILE_PATH=$DOCKERFILE_PATH" >> "$GITHUB_ENV"
+          echo "PLATFORMS=$PLATFORMS" >> "$GITHUB_ENV"
 
           echo "Directory Name: $DIR_NAME"
           echo "Dockerfile Path: $DOCKERFILE_PATH"
@@ -83,11 +95,16 @@ jobs:
 
       - name: Check if Image Exists
         id: check_image
+        env:
+          IMAGE_REF: ${{ env.DOCKER_IMAGE }}-${{ matrix.target }}:${{ env.VERSION_HA }}
         run: |
-          if docker manifest inspect "${{ env.DOCKER_IMAGE }}-${{ matrix.target }}:${{ env.VERSION_HA }}" > /dev/null 2>&1; then
-            echo "exists=true" >> $GITHUB_OUTPUT
+          if OUTPUT=$(docker manifest inspect "$IMAGE_REF" 2>&1); then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          elif echo "$OUTPUT" | grep -qiE "no such manifest|manifest unknown|not found"; then
+            echo "exists=false" >> "$GITHUB_OUTPUT"
           else
-            echo "exists=false" >> $GITHUB_OUTPUT
+            echo "Error checking manifest for $IMAGE_REF: $OUTPUT" >&2
+            exit 1
           fi
 
       - name: Build and push
