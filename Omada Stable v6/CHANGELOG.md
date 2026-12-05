@@ -1,5 +1,11 @@
 # Changelog
 
+## Version release 6.3.0.112-ha2 2026-12-05
+
+- Add configurable `manage_http_port`, `manage_https_port`, `portal_http_port`, and `portal_https_port` add-on options
+- Update `healthcheck.sh` to read `manage.https.port` from `omada.properties`
+- Move `server.log` and `mongod.log` tailing into dedicated S6 services and fix escaped MongoDB URI handling
+
 ## Version release 6.3.0.112-ha1 2026-12-05
 
 - Fix S6 startup race condition between MongoDB and Omada Controller (initialize `omada` user, symlinks, and permissions synchronously in `01-omada-init` and wait for MongoDB to accept connections before starting Omada)

@@ -9,6 +9,18 @@ configuration:
   certfile:
     name: Certificate File
     description: Path to the Certificate File.
+  manage_http_port:
+    name: Management HTTP Port
+    description: HTTP port for the Omada web UI (default 8088). To free port 8088 for another add-on, also change Portal HTTP Port.
+  manage_https_port:
+    name: Management HTTPS Port
+    description: HTTPS port for the Omada web UI (default 8043). Note that changing this port will not update Home Assistant's Open Web UI link.
+  portal_http_port:
+    name: Portal HTTP Port
+    description: HTTP port for the captive portal (default 8088). Shares port 8088 with Management HTTP Port by default.
+  portal_https_port:
+    name: Portal HTTPS Port
+    description: HTTPS port for the captive portal (default 8843).
   upgrade_https_port:
     name: Firmware Upgrade HTTPS Port
     description: HTTPS port used for device firmware upgrades (8043 for v6.3 and earlier; 8044 required for v6.4+).

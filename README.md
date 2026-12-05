@@ -44,6 +44,10 @@ To install this third-party add-on:
 - **Enable Home Assistant SSL** (`enable_hass_ssl`): Use a custom SSL certificate configured in Home Assistant.
   - **Certificate file** (`certfile`): Full path to the certificate file (default `/ssl/fullchain.pem`, compatible with the Let's Encrypt add-on).
   - **Private key** (`keyfile`): Full path to the private key file (default `/ssl/privkey.pem`).
+- **Management HTTP Port** (`manage_http_port`): HTTP port for the Omada web UI (default `8088`). To free port `8088` for another add-on, also change `portal_http_port`.
+- **Management HTTPS Port** (`manage_https_port`): HTTPS port for the Omada web UI (default `8043`). Note that changing this port will not update Home Assistant's **Open Web UI** link.
+- **Portal HTTP Port** (`portal_http_port`): HTTP port for the captive portal (default `8088`, shared with `manage_http_port` by default).
+- **Portal HTTPS Port** (`portal_https_port`): HTTPS port for the captive portal (default `8843`).
 - **Firmware Upgrade HTTPS Port** (`upgrade_https_port`): Port used for HTTPS firmware upgrades (`8043` on v6.3 and earlier; `8044` required on v6.4+).
 - **Show Server Logs** (`show_server_logs`): Stream the Omada Controller `server.log` into the add-on log output (enabled by default).
 - **Show MongoDB Logs** (`show_mongodb_logs`): Stream the internal `mongod.log` into the add-on log output for debugging database issues (disabled by default).

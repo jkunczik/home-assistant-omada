@@ -1,7 +1,7 @@
 ---
 name: Omada Controller Stable v6 (HA OS)
 image: jeruntu/home-assistant-omada-stable-v6-haos
-version: 6.3.0.112-ha1
+version: 6.3.0.112-ha2
 slug: omada_controller_stable_v6_haos
 description: TP-Link Omada Controller software for Raspberry Pi 5 on Home Assistant OS
 webui: https://[HOST]:[PORT:8043]
@@ -17,6 +17,10 @@ options:
   enable_hass_ssl: false
   certfile: /ssl/fullchain.pem
   keyfile: /ssl/privkey.pem
+  manage_http_port: 8088
+  manage_https_port: 8043
+  portal_http_port: 8088
+  portal_https_port: 8843
   upgrade_https_port: 8043
   show_mongodb_logs: false
   show_server_logs: true
@@ -24,7 +28,11 @@ schema:
   enable_hass_ssl: bool
   certfile: str
   keyfile: str
-  upgrade_https_port: int
+  manage_http_port: port
+  manage_https_port: port
+  portal_http_port: port
+  portal_https_port: port
+  upgrade_https_port: port
   show_mongodb_logs: bool
   show_server_logs: bool
 host_network: true

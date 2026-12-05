@@ -21,6 +21,11 @@ esac
 DEFAULT_VERSION="$(sed -nE 's/^version:[[:space:]]*["'\'']?([^"'\''[:space:]]+)["'\'']?.*$/\1/p' "${CONFIG_FILE}" | head -n 1 | sed -E 's/-ha[0-9]+$//')"
 DEFAULT_VERSION="${DEFAULT_VERSION:-beta-6.4.0.41}"
 
+MANAGE_HTTP_PORT="${MANAGE_HTTP_PORT:-8088}"
+MANAGE_HTTPS_PORT="${MANAGE_HTTPS_PORT:-8043}"
+PORTAL_HTTP_PORT="${PORTAL_HTTP_PORT:-8088}"
+PORTAL_HTTPS_PORT="${PORTAL_HTTPS_PORT:-8843}"
+
 DEFAULT_UPGRADE_HTTPS_PORT="$(sed -nE 's/^[[:space:]]*upgrade_https_port:[[:space:]]*([0-9]+)[[:space:]]*$/\1/p' "${CONFIG_FILE}" | head -n 1)"
 UPGRADE_HTTPS_PORT="${UPGRADE_HTTPS_PORT:-${DEFAULT_UPGRADE_HTTPS_PORT:-8044}}"
 
@@ -46,7 +51,14 @@ case "${ARCH}" in
 esac
 
 CONTAINER_NAME="omada-dev-test"
-TEST_DIR="$(mktemp -d /tmp/omada_test_XXXXXX)"
+if [ "$(uname -s)" = "Darwin" ]; then
+  # macOS container runtimes (e.g. Rancher Desktop) share $HOME by default, not /tmp.
+  TEST_BASE_DIR="${TEST_BASE_DIR:-${HOME}/.cache/omada-dev-test}"
+  mkdir -p "${TEST_BASE_DIR}"
+else
+  TEST_BASE_DIR="${TEST_BASE_DIR:-/tmp}"
+fi
+TEST_DIR="$(mktemp -d "${TEST_BASE_DIR}/omada_test_XXXXXX")"
 cleanup() {
   if docker ps -q --filter "name=^/${CONTAINER_NAME}$" | grep -q .; then
     echo "Stopping container ${CONTAINER_NAME}..."
@@ -86,6 +98,10 @@ cat > "${TEST_DIR}/data/options.json" <<EOF
   "enable_hass_ssl": false,
   "certfile": "/ssl/fullchain.pem",
   "keyfile": "/ssl/privkey.pem",
+  "manage_http_port": ${MANAGE_HTTP_PORT},
+  "manage_https_port": ${MANAGE_HTTPS_PORT},
+  "portal_http_port": ${PORTAL_HTTP_PORT},
+  "portal_https_port": ${PORTAL_HTTPS_PORT},
   "upgrade_https_port": ${UPGRADE_HTTPS_PORT},
   "show_mongodb_logs": false,
   "show_server_logs": true
@@ -93,17 +109,22 @@ cat > "${TEST_DIR}/data/options.json" <<EOF
 EOF
 
 PORT_ARGS=(
-  -p 8043:8043
-  -p 8088:8088
   -p 29810-29816:29810-29816
   -p 29810-29816:29810-29816/udp
 )
-if [ "${UPGRADE_HTTPS_PORT}" != "8043" ]; then
-  PORT_ARGS+=(-p "${UPGRADE_HTTPS_PORT}:${UPGRADE_HTTPS_PORT}")
-fi
+SEEN_PORTS=" "
+for PORT in "${MANAGE_HTTPS_PORT}" "${MANAGE_HTTP_PORT}" "${PORTAL_HTTP_PORT}" "${PORTAL_HTTPS_PORT}" "${UPGRADE_HTTPS_PORT}"; do
+  case "${SEEN_PORTS}" in
+    *" ${PORT} "*) ;;
+    *)
+      PORT_ARGS+=(-p "${PORT}:${PORT}")
+      SEEN_PORTS="${SEEN_PORTS}${PORT} "
+      ;;
+  esac
+done
 
 echo "Starting container..."
-echo "Web UI will be available at https://localhost:8043"
+echo "Web UI will be available at https://localhost:${MANAGE_HTTPS_PORT}"
 echo "Press Ctrl+C to stop."
 
 docker run --rm \
@@ -111,8 +132,6 @@ docker run --rm \
   --name "${CONTAINER_NAME}" \
   -v "${TEST_DIR}/data:/data" \
   -v "${TEST_DIR}/data/options.json:/tmp/.bashio/addons.self.options.config.cache:ro" \
-  -e "MANAGE_HTTP_PORT=8088" \
-  -e "MANAGE_HTTPS_PORT=8043" \
   "${PORT_ARGS[@]}" \
   "${IMAGE_NAME}" &
 wait $!
