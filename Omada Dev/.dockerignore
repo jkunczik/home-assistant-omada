@@ -1,0 +1,6 @@
+# Ignore everything by default; only send files copied by the Dockerfiles
+*
+!install.sh
+!healthcheck.sh
+!entrypoint.sh
+!rootfs
