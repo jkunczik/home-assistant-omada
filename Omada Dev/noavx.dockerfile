@@ -18,8 +18,7 @@ ARG INSTALL_VER=${BUILD_VERSION}
 RUN /install.sh && rm /install.sh
 
 # 3. Overwrite MongoDB with No-AVX binary
-COPY --from=mongo-source /usr/local/bin/mongod /usr/bin/mongod
-RUN chmod +x /usr/bin/mongod
+COPY --from=mongo-source --chmod=755 /usr/local/bin/mongod /usr/bin/mongod
 
 COPY entrypoint.sh /
 
