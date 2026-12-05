@@ -52,16 +52,16 @@ Other key files:
 - Handles beta archive quirks (`.zip`, `.tar.gz.gz`, `.gz`) when `INSTALL_VER` matches `^beta.*`.
 
 ### S6 Services & Entrypoint (`Omada Dev/rootfs/` & `Omada Dev/entrypoint.sh`)
+- `rootfs/etc/cont-init.d/01-omada-init`: Runs synchronously before S6 services start; creates the `omada` user/group (`508:508`), creates `/data/{data/db,data/keystore,logs}`, symlinks `/opt/tplink/EAPController/{data,logs}` to `/data/{data,logs}`, and fixes directory ownership only when needed.
 - `rootfs/etc/services.d/mongodb/run`: Runs internal `mongod` as UID/GID `508:508` (`omada`) on `127.0.0.1:27217` with `--dbpath /opt/tplink/EAPController/data/db`.
 - `rootfs/etc/services.d/omada-controller/run`: Launches `/entrypoint.sh /usr/bin/java ... com.tplink.smb.omada.starter.OmadaLinuxMain`.
 - `entrypoint.sh`:
   - Reads add-on options via `bashio` (`enable_hass_ssl`, `certfile`, `keyfile`, `upgrade_https_port`, `show_server_logs`, `show_mongodb_logs`).
-  - Ensures `omada` user/group (`508:508`), symlinks `/opt/tplink/EAPController/{data,logs}` to `/data/{data,logs}`, and fixes `/data` ownership only when needed.
   - Restores missing property files from `properties.defaults/`.
   - Imports HA SSL cert/key into PKCS12 keystore (`data/keystore/eap.keystore`) when `enable_hass_ssl` is true.
   - Writes port overrides and `mongo.external=true` / `eap.mongod.uri=mongodb://127.0.0.1:27217/omada` into `omada.properties` (telling Omada not to spawn its own MongoDB).
   - Injects `cloudsdk-*.jar` into the Java classpath if present.
-  - Tails `server.log` / `mongod.log` in the background according to config, then `exec gosu omada "${@}"`.
+  - Waits for internal MongoDB (`127.0.0.1:27217`) to accept connections, tails `server.log` / `mongod.log` in the background according to config, then `exec gosu omada "${@}"`.
 - `S6_SERVICES_GRACETIME=55000` (in Dockerfiles) pairs with `stop_timeout: 60` (in `config.yaml`) to give MongoDB time to shut down cleanly.
 - `healthcheck.sh`: Checks `https://127.0.0.1:${MANAGE_HTTPS_PORT:-8043}/login`.
 
@@ -118,5 +118,5 @@ docker buildx build --platform linux/amd64 -f "Omada Dev/noavx.dockerfile" \
 ## Guardrails
 
 - **Shared build context**: Changes in `Omada Dev/` (`Dockerfile`, `install.sh`, `entrypoint.sh`, `healthcheck.sh`, `rootfs/`) affect **all** add-on variants on their next build. Verify compatibility with v5 (`Omada Stable`), v6 (`Stable v6`, `Beta`), `haos.dockerfile` (Ubuntu 22.04 / MongoDB 7.0), and `noavx.dockerfile`.
-- **Script permissions**: Preserve executable permissions (`chmod +x`) on `install.sh`, `entrypoint.sh`, `healthcheck.sh`, `rootfs/etc/services.d/*/run`, and `test_dev.sh`.
+- **Script permissions**: Preserve executable permissions (`chmod +x`) on `install.sh`, `entrypoint.sh`, `healthcheck.sh`, `rootfs/etc/cont-init.d/*`, `rootfs/etc/services.d/*/run`, and `test_dev.sh`.
 - **Shell scripts**: `install.sh` runs under `bash` (`#!/usr/bin/env bash`), `entrypoint.sh` and S6 `run` scripts use `bashio`, and `healthcheck.sh` uses POSIX `#!/bin/sh`. Keep scripts compatible with their respective shells and safe with `set -e`.

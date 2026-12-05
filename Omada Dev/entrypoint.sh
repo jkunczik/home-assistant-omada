@@ -36,41 +36,8 @@ export EAP_MONGOD_URI="mongodb://127.0.0.1:27217/omada"
 bashio::log.info "Starting Omada Controller setup..."
 
 export TZ="${TZ:-Etc/UTC}"
-PUID="508"
-PGID="508"
 PUSERNAME="omada"
 PGROUP="omada"
-
-# Ensure user/group exists
-if ! getent group "${PGROUP}" >/dev/null; then
-  bashio::log.info "Creating group ${PGROUP} (${PGID})..."
-  groupadd -g "${PGID}" "${PGROUP}"
-fi
-if ! id -u "${PUSERNAME}" >/dev/null 2>&1; then
-  bashio::log.info "Creating user ${PUSERNAME} (${PUID})..."
-  useradd -u "${PUID}" -g "${PGID}" -d /opt/tplink/EAPController/data -s /bin/sh "${PUSERNAME}"
-fi
-
-# symlink to home assistant data dir to the omada data dir to make configuration persistent
-bashio::log.info "Verifying data directories and symlinks..."
-mkdir -p /data/data
-mkdir -p /data/logs
-
-# Set permissions on /data if needed
-if [ "$(stat -c '%u:%g' /data)" != "${PUID}:${PGID}" ]; then
-  bashio::log.info "Fixing permissions on /data (this may take a while)..."
-  chown -R "${PUID}:${PGID}" /data
-fi
-
-if [ -d "/opt/tplink/EAPController/data" ] && [ ! -L "/opt/tplink/EAPController/data" ]; then
-  mv /opt/tplink/EAPController/data /opt/tplink/EAPController/data_backup
-  ln -s /data/data /opt/tplink/EAPController/data
-fi
-
-if [ -d "/opt/tplink/EAPController/logs" ] && [ ! -L "/opt/tplink/EAPController/logs" ]; then
-  rm -rf /opt/tplink/EAPController/logs
-  ln -s /data/logs /opt/tplink/EAPController/logs
-fi
 
 # Restore default properties if missing
 for FILE in /opt/tplink/EAPController/properties.defaults/*;
@@ -86,10 +53,6 @@ done
 
 # Import SSL Certs to Keystore
 KEYSTORE_DIR="/opt/tplink/EAPController/data/keystore"
-if [ ! -d "${KEYSTORE_DIR}" ]; then
-    mkdir -p "${KEYSTORE_DIR}"
-    chown "${PUSERNAME}:${PGROUP}" "${KEYSTORE_DIR}"
-fi
 
 if [ -f "/cert/${SSL_KEY_NAME}" ] && [ -f "/cert/${SSL_CERT_NAME}" ]; then
   bashio::log.info "Importing SSL certificate to Keystore..."
@@ -185,6 +148,20 @@ fi
 if [ ! -d "/opt/tplink/EAPController/data/autobackup" ]; then
   bashio::log.warning "No autobackup directory found at /opt/tplink/EAPController/data/autobackup"
 fi
+
+# Wait for internal MongoDB to accept connections
+bashio::log.info "Waiting for internal MongoDB on 127.0.0.1:27217..."
+MONGO_WAIT_TIMEOUT=60
+MONGO_WAITED=0
+while ! (exec 3<>/dev/tcp/127.0.0.1/27217) 2>/dev/null; do
+  if [ "${MONGO_WAITED}" -ge "${MONGO_WAIT_TIMEOUT}" ]; then
+    bashio::log.error "Timed out waiting for MongoDB on 127.0.0.1:27217 after ${MONGO_WAIT_TIMEOUT}s"
+    exit 1
+  fi
+  sleep 1
+  MONGO_WAITED=$((MONGO_WAITED + 1))
+done
+bashio::log.info "Internal MongoDB is accepting connections."
 
 bashio::log.info "Starting Omada Controller..."
 
