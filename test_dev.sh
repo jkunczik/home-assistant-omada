@@ -1,5 +1,5 @@
 #!/bin/bash
-set -e
+set -eu
 
 # Usage: ./test_dev.sh [ARCH] [VERSION] [IMAGE_NAME]
 # Example: ./test_dev.sh amd64 beta-6.4.0.41 my-omada:test
@@ -17,6 +17,7 @@ case "${HOST_ARCH}" in
 esac
 
 # Read defaults from Omada Dev/config.yaml
+# shortcut: literals below are fallbacks only used if config.yaml is unreadable; update if the active Dev default changes.
 DEFAULT_VERSION="$(sed -nE 's/^version:[[:space:]]*["'\'']?([^"'\''[:space:]]+)["'\'']?.*$/\1/p' "${CONFIG_FILE}" | head -n 1 | sed -E 's/-ha[0-9]+$//')"
 DEFAULT_VERSION="${DEFAULT_VERSION:-beta-6.4.0.41}"
 
@@ -37,6 +38,7 @@ case "${ARCH}" in
     ARCH="aarch64"
     PLATFORM="linux/arm64"
     ;;
+  # Cross-arch builds need qemu/binfmt registered on the host, or docker build fails.
   *)
     echo "ERROR: Unsupported architecture: ${ARCH} (supported: amd64, arm64, aarch64)" >&2
     exit 1
