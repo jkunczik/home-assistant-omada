@@ -106,7 +106,7 @@ done
 # NOTE: mongo.external=true tells the Omada Java app NOT to manage the MongoDB process.
 # We set this because MongoDB is already managed as a separate S6 service in this add-on.
 bashio::log.info "Updating MongoDB configuration in omada.properties..."
-SAFE_URI=$(printf '%s\n' "$EAP_MONGOD_URI" | sed -e 's/[\/&]/\\&/g')
+SAFE_URI=$(printf '%s\n' "${EAP_MONGOD_URI}" | sed -e 's/[\\&~]/\\&/g')
 
 if grep -q "^mongo.external=" /opt/tplink/EAPController/properties/omada.properties; then
   sed -i "s~^mongo.external=.*$~mongo.external=true~g" /opt/tplink/EAPController/properties/omada.properties
@@ -117,7 +117,7 @@ fi
 if grep -q "^eap.mongod.uri=" /opt/tplink/EAPController/properties/omada.properties; then
   sed -i "s~^eap.mongod.uri=.*$~eap.mongod.uri=${SAFE_URI}~g" /opt/tplink/EAPController/properties/omada.properties
 else
-  echo "eap.mongod.uri=${SAFE_URI}" >> /opt/tplink/EAPController/properties/omada.properties
+  printf 'eap.mongod.uri=%s\n' "${EAP_MONGOD_URI}" >> /opt/tplink/EAPController/properties/omada.properties
 fi
 
 chown -R "${PUSERNAME}:${PGROUP}" "/opt/tplink/EAPController/properties"
