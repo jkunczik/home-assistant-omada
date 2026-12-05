@@ -125,8 +125,8 @@ docker buildx build --platform linux/amd64 -f "Omada Dev/noavx.dockerfile" \
 
 ## CI/CD Pipelines
 
-- **`check-omada-versions.yaml`** (PRs to `master`): Extracts `version` from `config.yaml` (stripping `-ha[0-9]+$`) for `Beta`, `Dev`, `Stable v6`, and `Stable v6 (HA OS)` and verifies availability via `.github/actions/version-checks`.
-- **`docker-build.yaml`** (pushes to non-`master` branches): Validates versions and builds (without pushing) `dev` (`linux/amd64,linux/arm64`), `no-avx` (`linux/amd64`), and `haos` (`linux/arm64`).
+- **`check-omada-versions.yaml`** (PRs to `master`): Extracts `version` from `config.yaml` (stripping `-ha[0-9]+$`) for `Beta`, `Dev`, `Stable v6`, `Stable v6 (HA OS)`, and `Stable v6 NO-AVX` and verifies availability via `.github/actions/version-checks`.
+- **`docker-build.yaml`** (pushes to non-`master` branches and PRs to `master`): Validates versions and builds (without pushing, using GitHub Actions cache) `dev`, `beta`, `stable-v6` (`linux/amd64,linux/arm64`), `no-avx` (`linux/amd64`), and `haos` (`linux/arm64`).
 - **`docker-publish.yaml`** (pushes to `master`): Builds and pushes multi-platform images for `beta`, `stable-v6`, `stable-no-avx`, and `stable-v6-haos` (`fail-fast: false`) to Docker Hub (`jeruntu/home-assistant-omada-<target>:<VERSION_HA>`) when that tag does not already exist. `Omada Stable` (v5) is frozen and excluded from CI.
 
 ## Guardrails
