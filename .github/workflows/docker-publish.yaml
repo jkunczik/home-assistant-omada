@@ -114,6 +114,7 @@ jobs:
           context: "${{ env.BUILD_CONTEXT }}"
           file: "${{ env.DOCKERFILE_PATH }}"
           build-args: INSTALL_VER=${{ env.VERSION_OMADA }}
+          labels: io.hass.version=${{ env.VERSION_HA }}
           platforms: "${{ env.PLATFORMS }}"
           push: true
           tags: "${{ env.DOCKER_IMAGE }}-${{ matrix.target }}:${{ env.VERSION_HA }}"

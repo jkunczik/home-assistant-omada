@@ -81,6 +81,7 @@ jobs:
         run: |
           VERSION_HA=$(yq '.version' "$CONFIG_FILE")
           VERSION_OMADA=$(echo "$VERSION_HA" | sed -E 's/-ha[0-9]+$//')
+          echo "VERSION_HA=$VERSION_HA" >> "$GITHUB_ENV"
           echo "VERSION_OMADA=$VERSION_OMADA" >> "$GITHUB_ENV"
           echo "Docker Tag: $VERSION_OMADA"
 
@@ -97,6 +98,7 @@ jobs:
           platforms: "${{ env.PLATFORMS }}"
           tags: "${{ env.TAG_PREFIX }}:${{ env.VERSION_OMADA }}"
           build-args: INSTALL_VER=${{ env.VERSION_OMADA }}
+          labels: io.hass.version=${{ env.VERSION_HA }}
           push: false
           cache-from: type=gha,scope=${{ matrix.target }}
           cache-to: type=gha,mode=max,scope=${{ matrix.target }}
