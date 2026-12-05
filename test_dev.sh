@@ -51,7 +51,14 @@ case "${ARCH}" in
 esac
 
 CONTAINER_NAME="omada-dev-test"
-TEST_DIR="$(mktemp -d /tmp/omada_test_XXXXXX)"
+if [ "$(uname -s)" = "Darwin" ]; then
+  # macOS container runtimes (e.g. Rancher Desktop) share $HOME by default, not /tmp.
+  TEST_BASE_DIR="${TEST_BASE_DIR:-${HOME}/.cache/omada-dev-test}"
+  mkdir -p "${TEST_BASE_DIR}"
+else
+  TEST_BASE_DIR="${TEST_BASE_DIR:-/tmp}"
+fi
+TEST_DIR="$(mktemp -d "${TEST_BASE_DIR}/omada_test_XXXXXX")"
 cleanup() {
   if docker ps -q --filter "name=^/${CONTAINER_NAME}$" | grep -q .; then
     echo "Stopping container ${CONTAINER_NAME}..."
@@ -102,18 +109,19 @@ cat > "${TEST_DIR}/data/options.json" <<EOF
 EOF
 
 PORT_ARGS=(
-  -p "${MANAGE_HTTPS_PORT}:${MANAGE_HTTPS_PORT}"
-  -p "${MANAGE_HTTP_PORT}:${MANAGE_HTTP_PORT}"
-  -p "${PORTAL_HTTPS_PORT}:${PORTAL_HTTPS_PORT}"
   -p 29810-29816:29810-29816
   -p 29810-29816:29810-29816/udp
 )
-if [ "${PORTAL_HTTP_PORT}" != "${MANAGE_HTTP_PORT}" ]; then
-  PORT_ARGS+=(-p "${PORTAL_HTTP_PORT}:${PORTAL_HTTP_PORT}")
-fi
-if [ "${UPGRADE_HTTPS_PORT}" != "${MANAGE_HTTPS_PORT}" ]; then
-  PORT_ARGS+=(-p "${UPGRADE_HTTPS_PORT}:${UPGRADE_HTTPS_PORT}")
-fi
+SEEN_PORTS=" "
+for PORT in "${MANAGE_HTTPS_PORT}" "${MANAGE_HTTP_PORT}" "${PORTAL_HTTP_PORT}" "${PORTAL_HTTPS_PORT}" "${UPGRADE_HTTPS_PORT}"; do
+  case "${SEEN_PORTS}" in
+    *" ${PORT} "*) ;;
+    *)
+      PORT_ARGS+=(-p "${PORT}:${PORT}")
+      SEEN_PORTS="${SEEN_PORTS}${PORT} "
+      ;;
+  esac
+done
 
 echo "Starting container..."
 echo "Web UI will be available at https://localhost:${MANAGE_HTTPS_PORT}"
