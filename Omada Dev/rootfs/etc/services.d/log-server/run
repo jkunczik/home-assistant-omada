@@ -1,0 +1,8 @@
+#!/usr/bin/with-contenv bashio
+set -e
+
+if bashio::config.has_value 'show_server_logs' && bashio::config.true 'show_server_logs'; then
+  exec gosu omada tail -F -n 0 /opt/tplink/EAPController/logs/server.log
+fi
+
+exec s6-svc -O .
