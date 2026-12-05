@@ -45,8 +45,13 @@ case "${ARCH}" in
     ;;
 esac
 
+CONTAINER_NAME="omada-dev-test"
 TEST_DIR="$(mktemp -d /tmp/omada_test_XXXXXX)"
 cleanup() {
+  if docker ps -q --filter "name=^/${CONTAINER_NAME}$" | grep -q .; then
+    echo "Stopping container ${CONTAINER_NAME}..."
+    docker stop "${CONTAINER_NAME}" >/dev/null 2>&1 || true
+  fi
   if [ -n "${TEST_DIR:-}" ] && [ -d "${TEST_DIR}" ]; then
     echo "Cleaning up ${TEST_DIR}..."
     rm -rf "${TEST_DIR}" || echo "Warning: could not fully remove ${TEST_DIR}" >&2
@@ -101,11 +106,13 @@ echo "Starting container..."
 echo "Web UI will be available at https://localhost:8043"
 echo "Press Ctrl+C to stop."
 
-docker run --rm -it \
+docker run --rm \
   --platform "${PLATFORM}" \
-  --name omada-dev-test \
+  --name "${CONTAINER_NAME}" \
   -v "${TEST_DIR}/data:/data" \
+  -v "${TEST_DIR}/data/options.json:/tmp/.bashio/addons.self.options.config.cache:ro" \
   -e "MANAGE_HTTP_PORT=8088" \
   -e "MANAGE_HTTPS_PORT=8043" \
   "${PORT_ARGS[@]}" \
-  "${IMAGE_NAME}"
+  "${IMAGE_NAME}" &
+wait $!
