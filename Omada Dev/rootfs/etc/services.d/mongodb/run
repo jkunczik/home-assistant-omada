@@ -9,4 +9,3 @@ LOG_DIR="/opt/tplink/EAPController/logs"
 exec gosu 508:508 mongod \
     --dbpath "$DATA_DIR" --port 27217 --bind_ip 127.0.0.1 \
     --logpath "$LOG_DIR/mongod.log" --logappend
-
