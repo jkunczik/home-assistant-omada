@@ -2,10 +2,7 @@
 
 ![CI](https://github.com/jkunczik/home-assistant-omada/workflows/Build%20and%20Push%20Multi-Platform%20Docker%20Image/badge.svg)
 
-This add-on integrates the Omada Controller directly into Home Assistant, supporting both 64-bit ARM and x64 processors.
-
-**NOTE** To upgrade to v6, install the new `Omada Stable v6` add-on!
-This requires manually backing up the old stable v5 add-on and apply it to the new stable v6 add-on.
+This add-on integrates the Omada Controller directly into Home Assistant, supporting both 64-bit ARM (`aarch64`) and x86-64 (`amd64`) processors.
 
 ## Add-On Versions
 
@@ -24,10 +21,13 @@ This requires manually backing up the old stable v5 add-on and apply it to the n
   - **Recommended for:** Raspberry Pi 4 users and anyone who cannot upgrade to v6 due to hardware limitations.
 - **Omada Beta**: Contains beta releases of the Omada Controller.
 
-**NOTE:** To upgrade from v5 to v6, you must install the new `Omada Stable v6` add-on separately. This requires manually backing up your v5 configuration (via the Omada web interface) and restoring it into the new v6 instance. Automatic migration is not supported.
+**NOTE (v5 → v6):** To upgrade from v5 to v6, you must install the appropriate `Omada Stable v6` add-on separately, manually back up your v5 configuration (via the Omada web interface), and restore it into the new v6 instance. Automatic migration is not supported.
 
-**NOTE:** To upgrade from v6.3 (or lower) to v6.4, you must install the new `Omada Stable v6.4.x` add-on separately. This requires manually backing up your v6.3.x configuration (via the Omada web interface) and restoring it into the new v6.4 instance. Automatic migration is not supported. `Devices running firmware that 6.4 no longer supports block the upgrade. The container refuses to start, without changing your data, until you update them using v6.3`
+**NOTE (v6.3 → v6.4):** Omada v6.4 (currently in `Omada Beta`) introduces stricter upgrade requirements. Take a backup before upgrading:
 
+- You **must upgrade from v6.3** — v6.2 and older cannot upgrade directly to v6.4.
+- Devices running firmware that v6.4 no longer supports block the upgrade (the controller refuses to start, without changing your data, until those devices are updated on v6.3).
+- The firmware upgrade port changed to **`8044/tcp`** (`upgrade_https_port` can no longer share management port `8043`). Existing users upgrading to v6.4 should update `upgrade_https_port` to `8044` in the add-on configuration and ensure `8044/tcp` is reachable from managed devices.
 
 ## Installation
 
@@ -41,13 +41,12 @@ To install this third-party add-on:
 
 ## Configuration Options
 
-To use a custom SSL certificate configured for Home Assistant:
-
-1. Enable **Enable Home Assistant SSL** in the add-on configuration.
-2. Provide the full paths to the:
-   1. **Certificate file**
-   2. **Private key**
-3. The default paths are compatible with the `LetsEncrypt` add-on.
+- **Enable Home Assistant SSL** (`enable_hass_ssl`): Use a custom SSL certificate configured in Home Assistant.
+  - **Certificate file** (`certfile`): Full path to the certificate file (default `/ssl/fullchain.pem`, compatible with the Let's Encrypt add-on).
+  - **Private key** (`keyfile`): Full path to the private key file (default `/ssl/privkey.pem`).
+- **Firmware Upgrade HTTPS Port** (`upgrade_https_port`): Port used for HTTPS firmware upgrades (`8043` on v6.3 and earlier; `8044` required on v6.4+).
+- **Show Server Logs** (`show_server_logs`): Stream the Omada Controller `server.log` into the add-on log output (enabled by default).
+- **Show MongoDB Logs** (`show_mongodb_logs`): Stream the internal `mongod.log` into the add-on log output for debugging database issues (disabled by default).
 
 ## Cloudflare Tunnel
 
@@ -116,8 +115,7 @@ for more details on how to test within a full Home Assistant environment.
    [this script](https://github.com/mbentley/docker-omada-controller-url/blob/master/omada_ver_to_url.sh).
    If it is needed to make a new add-on release for the same Omada version,
    a `-ha{d}` suffix can be added to the Omada version.
-   - When releasing a new Omada version, update both `Omada Stable v6` and `Omada Stable v6 (HA OS)`
-     to keep them in sync.
+   - When releasing a new Omada v6 stable version, update `Omada Stable v6`, `Omada Stable v6 (HA OS)`, and `Omada Stable v6 NO-AVX` to keep all three variants in sync.
 2. Thoroughly test the changes in a local environment.
    Once the tests pass and you're satisfied, create a pull request (PR) with the updates.
 3. The pipeline will build docker images for every branch,
