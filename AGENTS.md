@@ -22,7 +22,7 @@ All container build artifacts live in a **single build context (`Omada Dev/`)**.
 | `Omada Stable v6/` | `jeruntu/home-assistant-omada-stable-v6` | `Omada Dev/Dockerfile` | `amd64`, `arm64` | Standard v6 stable (x86_64 w/ AVX, ARM64 v8.2+ e.g. RPi 5 non-HAOS) |
 | `Omada Stable v6 (HA OS)/` | `jeruntu/home-assistant-omada-stable-v6-haos` | `Omada Dev/haos.dockerfile` | `arm64` | RPi 5 on Home Assistant OS (Ubuntu 22.04 + MongoDB 7.0) |
 | `Omada Stable v6 NO-AVX/` | `jeruntu/home-assistant-omada-stable-no-avx` | `Omada Dev/noavx.dockerfile` | `amd64` | Older x86_64 CPUs lacking AVX (replaces `mongod` with `jeruntu/mongodb-no-avx:latest`) |
-| `Omada Stable/` | `jeruntu/home-assistant-omada-stable` | `Omada Dev/Dockerfile` | `amd64`, `arm64` | Legacy v5 stable (for RPi 4 / hardware incompatible with v6) |
+| `Omada Stable/` | `jeruntu/home-assistant-omada-stable` | *(frozen / not built)* | `amd64`, `arm64` | Frozen legacy v5 (`5.15.24.19`) for RPi 4 / hardware incompatible with v6; excluded from CI |
 
 Other key files:
 - `repository.json`: Home Assistant add-on repository manifest.
@@ -44,7 +44,7 @@ Other key files:
 - **MongoDB selection**:
   - Omada v6 on `arm64` + Ubuntu `jammy` (`haos.dockerfile`) → MongoDB `7.0`
   - All other Omada v6 builds → MongoDB `8.0`
-  - Omada v5 → Ubuntu's `mongodb-server-core`
+  - Omada v5 is **not supported** by `Omada Dev/install.sh` (exits with an error; `Omada Stable` is frozen at `5.15.24.19`)
 - **Java selection**:
   - Omada `6.4+` → `openjdk-21-jre-headless`
   - Omada `6.0–6.3` and `5.4+` → `openjdk-17-jre-headless`
@@ -77,7 +77,7 @@ Other key files:
    - `Omada Stable v6 (HA OS)/`
    - `Omada Stable v6 NO-AVX/`
 3. **Beta updates**: Update `Omada Beta/config.yaml`, `Omada Beta/CHANGELOG.md`, and typically `Omada Dev/config.yaml` to match.
-4. **Add-on-only releases (`-ha<N>` suffix)**: Whenever releasing a Dockerfile, script, or runtime fix without changing the upstream Omada version, append `-ha1` (or increment `-ha2`, etc.) to `version` in `config.yaml` **and** prepend a corresponding entry to `CHANGELOG.md` for every affected variant (`Omada Beta`, `Omada Stable v6`, `Omada Stable v6 (HA OS)`, `Omada Stable v6 NO-AVX`, `Omada Stable`, plus `Omada Dev/config.yaml`). Both CI and `Omada Dev/install.sh` strip `-ha[0-9]+$` to obtain `VERSION_OMADA` for download, while CI tags the published Docker image with the full `VERSION_HA`.
+4. **Add-on-only releases (`-ha<N>` suffix)**: Whenever releasing a Dockerfile, script, or runtime fix without changing the upstream Omada version, append `-ha1` (or increment `-ha2`, etc.) to `version` in `config.yaml` **and** prepend a corresponding entry to `CHANGELOG.md` for every affected active variant (`Omada Beta`, `Omada Stable v6`, `Omada Stable v6 (HA OS)`, `Omada Stable v6 NO-AVX`, plus `Omada Dev/config.yaml`). **Never bump `Omada Stable` (v5)** — it is frozen at `5.15.24.19`. Both CI and `Omada Dev/install.sh` strip `-ha[0-9]+$` to obtain `VERSION_OMADA` for download, while CI tags the published Docker image with the full `VERSION_HA`.
    - **Important:** `docker-publish.yaml` skips building/pushing if `<image>:<VERSION_HA>` already exists on Docker Hub. Any runtime/Dockerfile change that needs to be published for an existing Omada version **must** bump `version` in `config.yaml` and update `CHANGELOG.md`.
 5. **Changelog format**: Prepend entries at the top of `CHANGELOG.md` following the existing style:
    ```markdown
@@ -86,8 +86,8 @@ Other key files:
    - Updated to Omada version <version>
    ```
 6. **Check Java/MongoDB requirements**: When bumping to a new minor/major Omada version (e.g., 6.4+), verify `Omada Dev/install.sh` selects the required OpenJDK and MongoDB versions.
-7. **Config & translations**: If adding or changing `options`/`schema` in `config.yaml`, update `Omada Dev/translations/en.yaml` (all variant `translations/` directories are symlinks to `../Omada Dev/translations`).
-   - Note that `Omada Stable` (v5) is legacy and intentionally differs (`ports:` mapping instead of `host_network: true`, `enable_workaround_509` option).
+7. **Config & translations**: If adding or changing `options`/`schema` in `config.yaml`, update `Omada Dev/translations/en.yaml` (all active v6/Beta variant `translations/` directories are symlinks to `../Omada Dev/translations`).
+   - Note that `Omada Stable` (v5) is frozen and decoupled (its `translations/`, `icon.png`, and `logo.png` are static copies; it uses `ports:` mapping instead of `host_network: true` and keeps `enable_workaround_509`).
    - Note `upgrade_https_port` defaults to `8044` in 6.4+ (`Omada Beta`/`Omada Dev`) and `8043` in 6.3.x (`Omada Stable v6*`).
 
 ### Local Testing
@@ -111,13 +111,13 @@ docker buildx build --platform linux/amd64 -f "Omada Dev/noavx.dockerfile" \
 
 ## CI/CD Pipelines
 
-- **`check-omada-versions.yaml`** (PRs to `master`): Extracts `version` from `config.yaml` (stripping `-ha[0-9]+$`) for `Beta`, `Stable`, `Dev`, `Stable v6`, and `Stable v6 (HA OS)` and verifies availability via `.github/actions/version-checks`.
+- **`check-omada-versions.yaml`** (PRs to `master`): Extracts `version` from `config.yaml` (stripping `-ha[0-9]+$`) for `Beta`, `Dev`, `Stable v6`, and `Stable v6 (HA OS)` and verifies availability via `.github/actions/version-checks`.
 - **`docker-build.yaml`** (pushes to non-`master` branches): Validates versions and builds (without pushing) `dev` (`linux/amd64,linux/arm64`), `no-avx` (`linux/amd64`), and `haos` (`linux/arm64`).
-- **`docker-publish.yaml`** (pushes to `master`): Builds and pushes multi-platform images for `beta`, `stable`, `stable-v6`, `stable-no-avx`, and `stable-v6-haos` to Docker Hub (`jeruntu/home-assistant-omada-<target>:<VERSION_HA>`) when that tag does not already exist.
+- **`docker-publish.yaml`** (pushes to `master`): Builds and pushes multi-platform images for `beta`, `stable-v6`, `stable-no-avx`, and `stable-v6-haos` (`fail-fast: false`) to Docker Hub (`jeruntu/home-assistant-omada-<target>:<VERSION_HA>`) when that tag does not already exist. `Omada Stable` (v5) is frozen and excluded from CI.
 
 ## Guardrails
 
-- **Shared build context**: Changes in `Omada Dev/` (`Dockerfile`, `install.sh`, `entrypoint.sh`, `healthcheck.sh`, `rootfs/`) affect **all** add-on variants on their next build. Verify compatibility with v5 (`Omada Stable`), v6 (`Stable v6`, `Beta`), `haos.dockerfile` (Ubuntu 22.04 / MongoDB 7.0), and `noavx.dockerfile`.
-- **Version bumps & changelogs**: Always bump `version` (with `-ha<N>` for add-on-only fixes) in `config.yaml` and update `CHANGELOG.md` for all affected published variants when shipping changes to `Omada Dev/` — otherwise CI skips publishing the updated images and Home Assistant users will not receive the update or see release notes.
+- **Shared build context**: Changes in `Omada Dev/` (`Dockerfile`, `install.sh`, `entrypoint.sh`, `healthcheck.sh`, `rootfs/`) affect **all** active v6/Beta add-on variants on their next build. Verify compatibility with `Stable v6`, `Beta`, `haos.dockerfile` (Ubuntu 22.04 / MongoDB 7.0), and `noavx.dockerfile`. Do **not** bump or modify frozen `Omada Stable` (v5).
+- **Version bumps & changelogs**: Always bump `version` (with `-ha<N>` for add-on-only fixes) in `config.yaml` and update `CHANGELOG.md` for all affected active published variants (`Omada Beta`, `Omada Stable v6`, `Omada Stable v6 (HA OS)`, `Omada Stable v6 NO-AVX`, plus `Omada Dev/config.yaml`) when shipping changes to `Omada Dev/` — otherwise CI skips publishing the updated images and Home Assistant users will not receive the update or see release notes.
 - **Script permissions**: Preserve executable permissions (`chmod +x`) on `install.sh`, `entrypoint.sh`, `healthcheck.sh`, `rootfs/etc/cont-init.d/*`, `rootfs/etc/services.d/*/run`, and `test_dev.sh`.
 - **Shell scripts**: `install.sh` runs under `bash` (`#!/usr/bin/env bash`), `entrypoint.sh` and S6 `run` scripts use `bashio`, and `healthcheck.sh` uses POSIX `#!/bin/sh`. Keep scripts compatible with their respective shells and safe with `set -e`.

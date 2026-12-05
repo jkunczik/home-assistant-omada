@@ -1,0 +1,14 @@
+---
+configuration:
+  enable_hass_ssl:
+    name: Enable Home Assistant SSL
+    description: This can be used to enable your own Home Assistant certificate.
+  keyfile:
+    name: Private Key File
+    description: Path to the Private Key File.
+  certfile:
+    name: Certificate File
+    description: Path to the Certificate File.
+  enable_workaround_509:
+    name: Enable Workaround 509
+    description: Enable legacy workaround for Omada Controller v5 (#509).
