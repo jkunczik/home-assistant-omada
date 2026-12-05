@@ -1,5 +1,10 @@
 # Changelog
 
+## beta-6.4.0.41-ha3 2026-12-05
+
+- Add configurable `manage_http_port`, `manage_https_port`, `portal_http_port`, and `portal_https_port` add-on options
+- Update `healthcheck.sh` to read `manage.https.port` from `omada.properties`
+
 ## beta-6.4.0.41-ha2 2026-12-05
 
 - Move `server.log` and `mongod.log` tailing into dedicated S6 services (`log-server` and `log-mongodb`)

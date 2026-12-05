@@ -71,11 +71,15 @@ if [ -f "/cert/${SSL_KEY_NAME}" ] && [ -f "/cert/${SSL_CERT_NAME}" ]; then
   rm -rf /cert
 fi
 
-# Set UPGRADE_HTTPS_PORT from config if present
-if bashio::config.has_value 'upgrade_https_port'; then
-    export UPGRADE_HTTPS_PORT=$(bashio::config 'upgrade_https_port')
-    bashio::log.info "Using configured UPGRADE_HTTPS_PORT: ${UPGRADE_HTTPS_PORT}"
-fi
+# Read configured ports from Home Assistant add-on options
+for PORT_OPT in manage_http_port manage_https_port portal_http_port portal_https_port upgrade_https_port; do
+  if bashio::config.has_value "${PORT_OPT}"; then
+    VAR_NAME="$(echo "${PORT_OPT}" | tr '[:lower:]' '[:upper:]')"
+    VAL="$(bashio::config "${PORT_OPT}")"
+    export "${VAR_NAME}=${VAL}"
+    bashio::log.info "Using configured ${VAR_NAME}: ${VAL}"
+  fi
+done
 
 # Ensure omada.properties ends with a newline
 if [ -f "/opt/tplink/EAPController/properties/omada.properties" ]; then
