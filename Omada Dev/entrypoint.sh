@@ -91,7 +91,7 @@ PORTS="MANAGE_HTTP_PORT MANAGE_HTTPS_PORT PORTAL_HTTP_PORT PORTAL_HTTPS_PORT POR
 for VAR_NAME in $PORTS;
 do
   KEY="$(echo "${VAR_NAME}" | tr '[:upper:]' '[:lower:]' | tr '_' '.')"
-  eval VAL="\${$VAR_NAME:-}"
+  VAL="${!VAR_NAME:-}"
   if [ -n "${VAL}" ]; then
     if grep -q "^${KEY}=" /opt/tplink/EAPController/properties/omada.properties; then
       bashio::log.info "Setting '${KEY}' to ${VAL}"

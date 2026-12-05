@@ -51,8 +51,7 @@ Other key files:
   - Omada v5 is **not supported** by `Omada Dev/install.sh` (exits with an error; `Omada Stable` is frozen at `5.15.24.19`)
 - **Java selection**:
   - Omada `6.4+` → `openjdk-21-jre-headless`
-  - Omada `6.0–6.3` and `5.4+` → `openjdk-17-jre-headless`
-  - Older → `openjdk-8-jre-headless`
+  - Omada `6.0–6.3` → `openjdk-17-jre-headless`
 - Handles beta archive quirks (`.zip`, `.tar.gz.gz`, `.gz`) when `INSTALL_VER` matches `^beta.*`.
 
 ### S6 Services & Entrypoint (`Omada Dev/rootfs/` & `Omada Dev/entrypoint.sh`)

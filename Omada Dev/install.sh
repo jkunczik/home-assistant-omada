@@ -25,15 +25,11 @@ export DEBIAN_FRONTEND=noninteractive
 apt-get update
 apt-get install --no-install-recommends -y \
   ca-certificates \
-  unzip \
-  util-linux \
   wget \
   gosu \
   libharfbuzz0b \
   libfontconfig1 \
-  net-tools \
-  tzdata \
-  xz-utils
+  tzdata
 
 # Get Omada download URL
 OMADA_URL="$(wget -q -O - "https://omada-controller-url.mbentley.net/hooks/omada_ver_to_url?omada-ver=${INSTALL_VER}")"
@@ -55,7 +51,6 @@ echo "Installing Omada Controller v${OMADA_VER} (Major: ${OMADA_MAJOR_VER}) for 
 
 # Install MongoDB
 if [ "${OMADA_MAJOR_VER}" = "6" ]; then
-  apt-get install --no-install-recommends -y gnupg
   eval "$(grep '^VERSION_CODENAME=' /etc/os-release)"
   if [ "${ARCH}" = "arm64" ] && [ "${VERSION_CODENAME}" = "jammy" ]; then
     # MongoDB 8.0 tcmalloc requires 1GB-aligned mmap regions unavailable in HA OS containers.
@@ -65,9 +60,9 @@ if [ "${OMADA_MAJOR_VER}" = "6" ]; then
   else
     MONGO_VER="8.0"
   fi
-  wget -q -O - "https://www.mongodb.org/static/pgp/server-${MONGO_VER}.asc" \
-    | gpg -o "/etc/apt/keyrings/mongodb-server-${MONGO_VER}.gpg" --dearmor
-  echo "deb [arch=${ARCH} signed-by=/etc/apt/keyrings/mongodb-server-${MONGO_VER}.gpg] https://repo.mongodb.org/apt/ubuntu ${VERSION_CODENAME}/mongodb-org/${MONGO_VER} multiverse" \
+  mkdir -p /etc/apt/keyrings
+  wget -q -O "/etc/apt/keyrings/mongodb-server-${MONGO_VER}.asc" "https://www.mongodb.org/static/pgp/server-${MONGO_VER}.asc"
+  echo "deb [arch=${ARCH} signed-by=/etc/apt/keyrings/mongodb-server-${MONGO_VER}.asc] https://repo.mongodb.org/apt/ubuntu ${VERSION_CODENAME}/mongodb-org/${MONGO_VER} multiverse" \
     > "/etc/apt/sources.list.d/mongodb-org-${MONGO_VER}.list"
   apt-get update
   apt-get install --no-install-recommends -y mongodb-org-server
@@ -80,15 +75,12 @@ fi
 OMADA_MINOR_VER="$(echo "${OMADA_VER}" | cut -d. -f2)"
 OMADA_MINOR_VER="${OMADA_MINOR_VER:-0}"
 
-if [ "${OMADA_MAJOR_VER}" = "6" ] && [ "${OMADA_MINOR_VER}" -ge 4 ]; then
+if [ "${OMADA_MINOR_VER}" -ge 4 ]; then
   # Omada 6.4+ -> Java 21
   apt-get install --no-install-recommends -y openjdk-21-jre-headless
-elif [ "${OMADA_MAJOR_VER}" = "6" ] || { [ "${OMADA_MAJOR_VER}" = "5" ] && [ "${OMADA_MINOR_VER}" -ge 4 ]; }; then
-  # Omada 6.0-6.3 and 5.4+ -> Java 17
-  apt-get install --no-install-recommends -y openjdk-17-jre-headless
 else
-  # Older releases -> Java 8
-  apt-get install --no-install-recommends -y openjdk-8-jre-headless
+  # Omada 6.0-6.3 -> Java 17
+  apt-get install --no-install-recommends -y openjdk-17-jre-headless
 fi
 
 # Download and Extract Omada
@@ -101,8 +93,10 @@ if [[ "${INSTALL_VER}" =~ ^beta.* ]]; then
   case "${OMADA_URL##*.}" in
     zip)
       echo "INFO: Beta zip detected; unzipping and fixing extensions..."
+      apt-get install --no-install-recommends -y unzip
       unzip "${OMADA_TAR}"
       rm -f "${OMADA_TAR}"
+      apt-get purge -y --auto-remove unzip
       FILENAME_CHECK="$(find . -name "*tar.gz*" | grep -v "zip" | sed 's|^./||')"
       case "${FILENAME_CHECK}" in
         *_tar.gz.gz) mv -v "${FILENAME_CHECK}" "${FILENAME_CHECK/_tar.gz.gz/.tar.gz}" ;;
@@ -136,13 +130,9 @@ if [ -z "${DIR_NAME}" ]; then
 fi
 cd "${DIR_NAME}"
 
-# Install files to destination
-mkdir -p "${OMADA_DIR}/logs"
-DIRS_TO_COPY=("bin" "data" "lib" "properties")
-if [ -d "keystore" ]; then DIRS_TO_COPY+=("keystore"); fi
-if [ -d "webapps" ]; then DIRS_TO_COPY+=("webapps"); fi
-
-for d in "${DIRS_TO_COPY[@]}"; do
+# Install files to destination (data and logs are symlinked to /data at runtime by 01-omada-init)
+mkdir -p "${OMADA_DIR}"
+for d in bin lib properties; do
   if [ -d "$d" ]; then cp -r "$d" "${OMADA_DIR}/"; fi
 done
 
@@ -150,10 +140,8 @@ done
 # NOTE: MongoDB settings are managed at runtime in entrypoint.sh to ensure
 # the controller connects to the S6-managed MongoDB instance.
 cp -r "${OMADA_DIR}/properties/" "${OMADA_DIR}/properties.defaults"
-ln -sf "$(command -v mongod)" "${OMADA_DIR}/bin/mongod"
 
 # Cleanup
 rm -rf /tmp/* /var/lib/apt/lists/*
-echo "${OMADA_VER}" > "${OMADA_DIR}/IMAGE_OMADA_VER.txt"
 
 echo "Installation complete."
