@@ -1,5 +1,10 @@
 # Changelog
 
+## 5.15.24.19-ha1 2026-12-05
+
+- Fix S6 startup race condition between MongoDB and Omada Controller (initialize `omada` user, symlinks, and permissions synchronously in `01-omada-init` and wait for MongoDB to accept connections before starting Omada)
+- Update healthcheck endpoint from `/login` to `/api/info`
+
 ## 5.15.24.19 2025-08-02
 
 - Updated to Omada release 5.15.24.19

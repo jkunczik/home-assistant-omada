@@ -1,0 +1,45 @@
+#!/usr/bin/with-contenv bashio
+set -e
+
+bashio::log.info "Initializing Omada Controller directories and permissions..."
+
+PUID="508"
+PGID="508"
+PUSERNAME="omada"
+PGROUP="omada"
+
+# Ensure user/group exists
+if ! getent group "${PGROUP}" >/dev/null; then
+  bashio::log.info "Creating group ${PGROUP} (${PGID})..."
+  groupadd -g "${PGID}" "${PGROUP}"
+fi
+if ! id -u "${PUSERNAME}" >/dev/null 2>&1; then
+  bashio::log.info "Creating user ${PUSERNAME} (${PUID})..."
+  useradd -u "${PUID}" -g "${PGID}" -d /opt/tplink/EAPController/data -s /bin/sh "${PUSERNAME}"
+fi
+
+# Create persistent directories under /data
+mkdir -p /data/data/db /data/data/keystore /data/logs
+
+# Symlink Omada data and logs directories to /data before any service starts
+if [ ! -L "/opt/tplink/EAPController/data" ]; then
+  if [ -d "/opt/tplink/EAPController/data" ]; then
+    mv /opt/tplink/EAPController/data /opt/tplink/EAPController/data_backup
+  fi
+  ln -s /data/data /opt/tplink/EAPController/data
+fi
+
+if [ ! -L "/opt/tplink/EAPController/logs" ]; then
+  if [ -d "/opt/tplink/EAPController/logs" ]; then
+    rm -rf /opt/tplink/EAPController/logs
+  fi
+  ln -s /data/logs /opt/tplink/EAPController/logs
+fi
+
+# Fix ownership on persistent Omada directories if needed
+for DIR in /data/data /data/data/db /data/data/keystore /data/logs; do
+  if [ "$(stat -c '%u:%g' "${DIR}")" != "${PUID}:${PGID}" ]; then
+    bashio::log.info "Fixing permissions on ${DIR} (this may take a while)..."
+    chown -R "${PUID}:${PGID}" "${DIR}"
+  fi
+done
