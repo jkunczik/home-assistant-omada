@@ -1,42 +1,24 @@
-ARG BUILD_ARCH=amd64
+# 1. Get No-AVX MongoDB (AMD64 only, pinned to 7.0 to prevent silent major-version jumps)
+FROM jeruntu/mongodb-no-avx:7.0 AS mongo-source
 
-# 1. Get No-AVX MongoDB (AMD64 only)
-# We force platform to amd64 so this stage succeeds even on arm64 builders
-FROM --platform=linux/amd64 jeruntu/mongodb-no-avx:latest AS mongo-source
-
-# 2. Define base images
-FROM ghcr.io/home-assistant/amd64-base-ubuntu:24.04 AS base-amd64
-FROM ghcr.io/home-assistant/aarch64-base-ubuntu:24.04 AS base-arm64
-
-# 3. Select correct base
-ARG TARGETARCH
-FROM base-${TARGETARCH}
+# 2. Base image (AMD64-only variant)
+FROM ghcr.io/home-assistant/amd64-base-ubuntu:24.04
 
 COPY install.sh /
 COPY healthcheck.sh /
 
-# Home Assistant adds BUILD_ARCH, and buildx adds TARGETARCH; save the right one as ARCH
-ARG TARGETARCH
-ARG BUILD_ARCH
-ARG ARCH=${TARGETARCH:-${BUILD_ARCH:-}}
+# AMD64-only image; hardcode ARCH so install.sh works regardless of buildx/HA supervisor args.
+ARG ARCH=amd64
 
-# install version
-ARG INSTALL_VER
+# HA supervisor passes the add-on version as BUILD_VERSION; CI passes INSTALL_VER directly.
+ARG BUILD_VERSION
+ARG INSTALL_VER=${BUILD_VERSION}
 
 # install omada controller (includes standard mongo)
 RUN /install.sh && rm /install.sh
 
-# 4. Conditionally overwrite MongoDB for AMD64
-COPY --from=mongo-source /usr/local/bin/mongod /tmp/mongod-no-avx
-
-RUN if [ "${TARGETARCH}" = "amd64" ]; then \
-        echo "AMD64 detected: Installing No-AVX MongoDB binary..."; \
-        mv /tmp/mongod-no-avx /usr/bin/mongod; \
-        chmod +x /usr/bin/mongod; \
-    else \
-        echo "ARM64 detected: Keeping standard MongoDB binary..."; \
-        rm /tmp/mongod-no-avx; \
-    fi
+# 3. Overwrite MongoDB with No-AVX binary
+COPY --from=mongo-source --chmod=755 /usr/local/bin/mongod /usr/bin/mongod
 
 COPY entrypoint.sh /
 
