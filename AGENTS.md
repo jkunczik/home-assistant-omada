@@ -22,7 +22,7 @@ All container build artifacts live in a **single build context (`Omada Dev/`)**.
 | `Omada Beta/` | `jeruntu/home-assistant-omada-beta` | `Omada Dev/Dockerfile` | `amd64`, `arm64` | Beta Omada Controller releases |
 | `Omada Stable v6/` | `jeruntu/home-assistant-omada-stable-v6` | `Omada Dev/Dockerfile` | `amd64`, `arm64` | Standard v6 stable (x86_64 w/ AVX, ARM64 v8.2+ e.g. RPi 5 non-HAOS) |
 | `Omada Stable v6 (HA OS)/` | `jeruntu/home-assistant-omada-stable-v6-haos` | `Omada Dev/haos.dockerfile` | `arm64` | RPi 5 on Home Assistant OS (Ubuntu 22.04 + MongoDB 7.0) |
-| `Omada Stable v6 NO-AVX/` | `jeruntu/home-assistant-omada-stable-no-avx` | `Omada Dev/noavx.dockerfile` | `amd64` | Older x86_64 CPUs lacking AVX (replaces `mongod` with `jeruntu/mongodb-no-avx:latest`) |
+| `Omada Stable v6 NO-AVX/` | `jeruntu/home-assistant-omada-stable-no-avx` | `Omada Dev/noavx.dockerfile` | `amd64` | Older x86_64 CPUs lacking AVX (replaces `mongod` with `jeruntu/mongodb-no-avx:7.0`) |
 | `Omada Stable/` | `jeruntu/home-assistant-omada-stable` | *(frozen / not built)* | `amd64`, `arm64` | Frozen legacy v5 (`5.15.24.19`) for RPi 4 / hardware incompatible with v6; excluded from CI |
 
 Other key files:
@@ -40,7 +40,7 @@ Other key files:
 
 - `Dockerfile`: Ubuntu 24.04 (`noble`), multi-arch (`amd64`, `arm64`). Supports both `TARGETARCH` (Buildx: `arm64`) and `BUILD_ARCH` (HA Supervisor: `aarch64`), and both `INSTALL_VER` and `BUILD_VERSION`.
 - `haos.dockerfile`: Ubuntu 22.04 (`jammy`), `arm64`-only. Hardcodes `ARCH=arm64` so `install.sh` selects MongoDB 7.0, avoiding a MongoDB 8.0 tcmalloc 1GB-aligned `mmap` crash inside HA OS containers on ARM64.
-- `noavx.dockerfile`: Ubuntu 24.04, copies `/usr/local/bin/mongod` from `jeruntu/mongodb-no-avx:latest` (`linux/amd64`) over `/usr/bin/mongod` on `amd64`.
+- `noavx.dockerfile`: Ubuntu 24.04, `amd64`-only. Hardcodes `ARCH=amd64` and copies `/usr/local/bin/mongod` from `jeruntu/mongodb-no-avx:7.0` over `/usr/bin/mongod`.
 
 ### Installation (`Omada Dev/install.sh`)
 
