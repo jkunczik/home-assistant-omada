@@ -6,8 +6,6 @@ FROM ghcr.io/home-assistant/aarch64-base-ubuntu:24.04 AS base-aarch64
 
 # TARGETARCH is set by buildx ('arm64'); BUILD_ARCH is set by HA supervisor ('aarch64').
 # Fall back from TARGETARCH to BUILD_ARCH so both build paths select the right base.
-ARG TARGETARCH
-ARG BUILD_ARCH=amd64
 FROM base-${TARGETARCH:-${BUILD_ARCH}}
 
 COPY install.sh /
@@ -26,7 +24,6 @@ ARG INSTALL_VER=${BUILD_VERSION}
 RUN /install.sh && rm /install.sh
 
 # copy entrypoint after the installation, to avoid rebuilding whole image
-# entrypoint-rootless.sh is not needed for Home Assistant
 COPY entrypoint.sh /
 
 # Set s6-overlay timeouts
