@@ -31,4 +31,4 @@ using the standard Stable v6 add-on to avoid a MongoDB data format compatibility
 ## Configuration
 
 Configuration options are identical to the standard Stable v6 variant. See the
-[main README](../README.md) for details.
+[main README](https://github.com/jkunczik/home-assistant-omada#readme) for details.
