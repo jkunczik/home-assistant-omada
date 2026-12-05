@@ -1,5 +1,11 @@
 # Changelog
 
+## beta-6.4.0.41-ha2 2026-12-05
+
+- Move `server.log` and `mongod.log` tailing into dedicated S6 services (`log-server` and `log-mongodb`)
+- Fix escaped MongoDB URI written to `omada.properties`
+- Clean up `install.sh`, `Dockerfile`, and controller classpath handling
+
 ## beta-6.4.0.41-ha1 2026-12-05
 
 - Fix S6 startup race condition between MongoDB and Omada Controller (initialize `omada` user, symlinks, and permissions synchronously in `01-omada-init` and wait for MongoDB to accept connections before starting Omada)
