@@ -4,50 +4,84 @@ on:
   push:
     branches-ignore:
       - master
+  pull_request:
+    branches:
+      - master
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
 
 jobs:
   build-dev-no-push:
     runs-on: ubuntu-24.04
     strategy:
+      fail-fast: false
       matrix:
-        target: ["dev", "no-avx", "haos"]
+        target: ["dev", "beta", "stable-v6", "no-avx", "haos"]
 
     steps:
       - name: Checkout the code
         uses: actions/checkout@v4
-        with:
-          submodules: true
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
       - name: Set Build Variables
+        env:
+          TARGET: ${{ matrix.target }}
         run: |
-          TARGET="${{ matrix.target }}"
+          case "$TARGET" in
+            dev)
+              CONFIG_FILE="Omada Dev/config.yaml"
+              DOCKERFILE="./Omada Dev/Dockerfile"
+              PLATFORMS="linux/amd64,linux/arm64"
+              TAG_PREFIX="home-assistant-omada-dev"
+              ;;
+            beta)
+              CONFIG_FILE="Omada Beta/config.yaml"
+              DOCKERFILE="./Omada Dev/Dockerfile"
+              PLATFORMS="linux/amd64,linux/arm64"
+              TAG_PREFIX="home-assistant-omada-beta"
+              ;;
+            stable-v6)
+              CONFIG_FILE="Omada Stable v6/config.yaml"
+              DOCKERFILE="./Omada Dev/Dockerfile"
+              PLATFORMS="linux/amd64,linux/arm64"
+              TAG_PREFIX="home-assistant-omada-stable-v6"
+              ;;
+            no-avx)
+              CONFIG_FILE="Omada Stable v6 NO-AVX/config.yaml"
+              DOCKERFILE="./Omada Dev/noavx.dockerfile"
+              PLATFORMS="linux/amd64"
+              TAG_PREFIX="home-assistant-omada-v6-no-avx"
+              ;;
+            haos)
+              CONFIG_FILE="Omada Stable v6 (HA OS)/config.yaml"
+              DOCKERFILE="./Omada Dev/haos.dockerfile"
+              PLATFORMS="linux/arm64"
+              TAG_PREFIX="home-assistant-omada-v6-haos"
+              ;;
+            *)
+              echo "Unknown target: $TARGET" >&2
+              exit 1
+              ;;
+          esac
 
-          if [[ "$TARGET" == "no-avx" ]]; then
-            echo "CONFIG_FILE=Omada Stable v6 NO-AVX/config.yaml" >> $GITHUB_ENV
-            echo "DOCKERFILE=./Omada Dev/noavx.dockerfile" >> $GITHUB_ENV
-            echo "PLATFORMS=linux/amd64" >> $GITHUB_ENV
-            echo "TAG_PREFIX=home-assistant-omada-v6-no-avx" >> $GITHUB_ENV
-          elif [[ "$TARGET" == "haos" ]]; then
-            echo "CONFIG_FILE=Omada Stable v6 (HA OS)/config.yaml" >> $GITHUB_ENV
-            echo "DOCKERFILE=./Omada Dev/haos.dockerfile" >> $GITHUB_ENV
-            echo "PLATFORMS=linux/arm64" >> $GITHUB_ENV
-            echo "TAG_PREFIX=home-assistant-omada-v6-haos" >> $GITHUB_ENV
-          else
-            echo "CONFIG_FILE=Omada Dev/config.yaml" >> $GITHUB_ENV
-            echo "DOCKERFILE=./Omada Dev/Dockerfile" >> $GITHUB_ENV
-            echo "PLATFORMS=linux/amd64,linux/arm64" >> $GITHUB_ENV
-            echo "TAG_PREFIX=home-assistant-omada-dev" >> $GITHUB_ENV
-          fi
+          echo "CONFIG_FILE=$CONFIG_FILE" >> "$GITHUB_ENV"
+          echo "DOCKERFILE=$DOCKERFILE" >> "$GITHUB_ENV"
+          echo "PLATFORMS=$PLATFORMS" >> "$GITHUB_ENV"
+          echo "TAG_PREFIX=$TAG_PREFIX" >> "$GITHUB_ENV"
 
       - name: Extract Version
         id: extract_version
         run: |
-          VERSION_HA=$(yq '.version' "${{ env.CONFIG_FILE }}")
-          VERSION_OMADA=$(echo $VERSION_HA | sed -E 's/-ha[0-9]+$//')
-          echo "VERSION_OMADA=$VERSION_OMADA" >> $GITHUB_ENV
+          VERSION_HA=$(yq '.version' "$CONFIG_FILE")
+          VERSION_OMADA=$(echo "$VERSION_HA" | sed -E 's/-ha[0-9]+$//')
+          echo "VERSION_OMADA=$VERSION_OMADA" >> "$GITHUB_ENV"
           echo "Docker Tag: $VERSION_OMADA"
 
       - name: Check Omada Version Availability
@@ -56,10 +90,13 @@ jobs:
           version: "${{ env.VERSION_OMADA }}"
 
       - name: Build Docker Image
-        run: |
-          docker buildx build \
-            --platform "${{ env.PLATFORMS }}" \
-            --file "${{ env.DOCKERFILE }}" \
-            --tag "${{ env.TAG_PREFIX }}:${{ env.VERSION_OMADA }}" \
-            --build-arg INSTALL_VER="${{ env.VERSION_OMADA }}" \
-            "./Omada Dev"
+        uses: docker/build-push-action@v6
+        with:
+          context: "./Omada Dev"
+          file: "${{ env.DOCKERFILE }}"
+          platforms: "${{ env.PLATFORMS }}"
+          tags: "${{ env.TAG_PREFIX }}:${{ env.VERSION_OMADA }}"
+          build-args: INSTALL_VER=${{ env.VERSION_OMADA }}
+          push: false
+          cache-from: type=gha,scope=${{ matrix.target }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.target }}

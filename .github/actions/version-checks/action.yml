@@ -9,11 +9,13 @@ runs:
   steps:
     - name: Check Omada Version
       shell: bash
+      env:
+        OMADA_VERSION: ${{ inputs.version }}
       run: |
-        URL="https://omada-controller-url.mbentley.net/hooks/omada_ver_to_url?omada-ver=${{ inputs.version }}"
-        OUTPUT=$(curl -sf "$URL")
+        BASE_URL="https://omada-controller-url.mbentley.net/hooks/omada_ver_to_url"
+        OUTPUT=$(curl -sfG --data-urlencode "omada-ver=$OMADA_VERSION" "$BASE_URL")
         if [ -z "$OUTPUT" ]; then
-          echo "Error: No output received from $URL"
+          echo "Error: No output received from $BASE_URL for version $OMADA_VERSION"
           exit 1
         else
           echo "Success: Received output"
