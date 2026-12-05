@@ -9,6 +9,9 @@ configuration:
   certfile:
     name: Certificate File
     description: Path to the Certificate File.
+  upgrade_https_port:
+    name: Firmware Upgrade HTTPS Port
+    description: HTTPS port used for device firmware upgrades (8043 for v6.3 and earlier; 8044 required for v6.4+).
   show_mongodb_logs:
     name: Show MongoDB Logs
     description: Enable this to see internal MongoDB logs in the add-on log output. Useful for debugging database issues.

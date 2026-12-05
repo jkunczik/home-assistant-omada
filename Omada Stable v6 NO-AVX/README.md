@@ -7,18 +7,22 @@ This allows running Omada Controller v6 on older CPUs (like older Celerons, Pent
 
 ## Compatibility
 
-- **Supported:** x86_64 (amd64) CPUs without AVX support.
-- **Also Supported:** Standard x86_64 CPUs.
-- **ARM64:** This add-on supports ARM64 devices that meet MongoDB 5.0+ requirements (ARMv8.2-A or newer).
-  - **Works on:** Raspberry Pi 5, newer Rockchip boards.
-  - **Does NOT work on:** Raspberry Pi 4, Raspberry Pi 3. These devices lack the required ARMv8.2 instructions for MongoDB 5.0+. Use the v5 add-on instead.
+- **Supported:** x86-64 (`amd64`) CPUs without AVX support (e.g. older Celeron, Pentium, or Xeon processors), as well as standard x86-64 CPUs.
+- **Not for ARM64 (`aarch64`):** AVX is an x86-64 instruction set and this image is built for `amd64` only.
+  - **Raspberry Pi 5 (Home Assistant OS):** Use **Omada Stable v6 (HA OS)**.
+  - **Raspberry Pi 5 (HA Supervised / non-HA OS):** Use **Omada Stable v6**.
+  - **Raspberry Pi 4 / 3:** Use **Omada Stable** (v5), as these devices lack the ARMv8.2-A instructions required by MongoDB 5.0+.
+
+## Configuration
+
+Configuration options are identical to the standard Stable v6 variant. See the [main README](https://github.com/jkunczik/home-assistant-omada#readme) for details.
 
 ## Contribution
 
-This add-on was originally inspired by Matt Bentley’s
+This add-on was originally inspired by Matt Bentley's
 [docker-omada-controller](https://github.com/mbentley/docker-omada-controller)
-and jkunczik [home-assistant-omada](https://github.com/jkunczik/home-assistant-omada).
-It incorporates the No-AVX MongoDB build from [fenio/omada-controller-no-avx](https://github.com/fenio/omada-controller-no-avx).
+and jkunczik's [home-assistant-omada](https://github.com/jkunczik/home-assistant-omada).
+It incorporates a No-AVX MongoDB build originally inspired by [fenio/omada-controller-no-avx](https://github.com/fenio/omada-controller-no-avx).
 
 Other than in the original docker omada controller,
 this add-on stores all persistent data in the /data directory,
