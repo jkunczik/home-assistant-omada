@@ -63,7 +63,7 @@ Other key files:
   - Injects `cloudsdk-*.jar` into the Java classpath if present.
   - Waits for internal MongoDB (`127.0.0.1:27217`) to accept connections, tails `server.log` / `mongod.log` in the background according to config, then `exec gosu omada "${@}"`.
 - `S6_SERVICES_GRACETIME=55000` (in Dockerfiles) pairs with `stop_timeout: 60` (in `config.yaml`) to give MongoDB time to shut down cleanly.
-- `healthcheck.sh`: Checks `https://127.0.0.1:${MANAGE_HTTPS_PORT:-8043}/login`.
+- `healthcheck.sh`: Checks `https://127.0.0.1:${MANAGE_HTTPS_PORT:-8043}/api/info`.
 
 ## Common Workflows & Conventions
 
@@ -77,8 +77,8 @@ Other key files:
    - `Omada Stable v6 (HA OS)/`
    - `Omada Stable v6 NO-AVX/`
 3. **Beta updates**: Update `Omada Beta/config.yaml`, `Omada Beta/CHANGELOG.md`, and typically `Omada Dev/config.yaml` to match.
-4. **Add-on-only releases (`-ha<N>` suffix)**: If releasing a Dockerfile/script fix without changing the upstream Omada version, append `-ha1` (or increment `-ha2`, etc.) to `version` in `config.yaml`. CI strips `-ha[0-9]+$` to obtain `VERSION_OMADA` for download, while tagging the published Docker image with the full `VERSION_HA`.
-   - **Important:** `docker-publish.yaml` skips building/pushing if `<image>:<VERSION_HA>` already exists on Docker Hub. Any runtime/Dockerfile change that needs to be published for an existing Omada version **must** bump `version` in `config.yaml`.
+4. **Add-on-only releases (`-ha<N>` suffix)**: Whenever releasing a Dockerfile, script, or runtime fix without changing the upstream Omada version, append `-ha1` (or increment `-ha2`, etc.) to `version` in `config.yaml` **and** prepend a corresponding entry to `CHANGELOG.md` for every affected variant (`Omada Beta`, `Omada Stable v6`, `Omada Stable v6 (HA OS)`, `Omada Stable v6 NO-AVX`, `Omada Stable`, plus `Omada Dev/config.yaml`). Both CI and `Omada Dev/install.sh` strip `-ha[0-9]+$` to obtain `VERSION_OMADA` for download, while CI tags the published Docker image with the full `VERSION_HA`.
+   - **Important:** `docker-publish.yaml` skips building/pushing if `<image>:<VERSION_HA>` already exists on Docker Hub. Any runtime/Dockerfile change that needs to be published for an existing Omada version **must** bump `version` in `config.yaml` and update `CHANGELOG.md`.
 5. **Changelog format**: Prepend entries at the top of `CHANGELOG.md` following the existing style:
    ```markdown
    ## Version release <version> YYYY-MM-DD
@@ -118,5 +118,6 @@ docker buildx build --platform linux/amd64 -f "Omada Dev/noavx.dockerfile" \
 ## Guardrails
 
 - **Shared build context**: Changes in `Omada Dev/` (`Dockerfile`, `install.sh`, `entrypoint.sh`, `healthcheck.sh`, `rootfs/`) affect **all** add-on variants on their next build. Verify compatibility with v5 (`Omada Stable`), v6 (`Stable v6`, `Beta`), `haos.dockerfile` (Ubuntu 22.04 / MongoDB 7.0), and `noavx.dockerfile`.
+- **Version bumps & changelogs**: Always bump `version` (with `-ha<N>` for add-on-only fixes) in `config.yaml` and update `CHANGELOG.md` for all affected published variants when shipping changes to `Omada Dev/` — otherwise CI skips publishing the updated images and Home Assistant users will not receive the update or see release notes.
 - **Script permissions**: Preserve executable permissions (`chmod +x`) on `install.sh`, `entrypoint.sh`, `healthcheck.sh`, `rootfs/etc/cont-init.d/*`, `rootfs/etc/services.d/*/run`, and `test_dev.sh`.
 - **Shell scripts**: `install.sh` runs under `bash` (`#!/usr/bin/env bash`), `entrypoint.sh` and S6 `run` scripts use `bashio`, and `healthcheck.sh` uses POSIX `#!/bin/sh`. Keep scripts compatible with their respective shells and safe with `set -e`.

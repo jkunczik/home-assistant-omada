@@ -8,6 +8,9 @@ OMADA_DIR="/opt/tplink/EAPController"
 ARCH="${ARCH:-}"
 INSTALL_VER="${INSTALL_VER:-}"
 
+# Strip add-on revision suffix (e.g., -ha1) so HA Supervisor local builds resolve upstream versions
+INSTALL_VER="$(echo "${INSTALL_VER}" | sed -E 's/-ha[0-9]+$//')"
+
 # Normalize aarch64 (HA supervisor convention) → arm64 (buildx convention)
 [ "${ARCH}" = "aarch64" ] && ARCH="arm64"
 

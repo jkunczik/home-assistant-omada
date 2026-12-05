@@ -1,5 +1,10 @@
 # Changelog
 
+## beta-6.4.0.41-ha1 2026-12-05
+
+- Fix S6 startup race condition between MongoDB and Omada Controller (initialize `omada` user, symlinks, and permissions synchronously in `01-omada-init` and wait for MongoDB to accept connections before starting Omada)
+- Update healthcheck endpoint from `/login` to `/api/info` (fixes HTTP 404 healthcheck failures in Omada v6.4+)
+
 ## beta-6.4.0.41 2026-12-01
 
 - Updated to Omada version beta-6.4.0.41
