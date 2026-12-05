@@ -165,13 +165,5 @@ bashio::log.info "Internal MongoDB is accepting connections."
 
 bashio::log.info "Starting Omada Controller..."
 
-# Tail logs
-if bashio::config.has_value 'show_server_logs' && bashio::config.true 'show_server_logs'; then
-  gosu "${PUSERNAME}" tail -F -n 0 /opt/tplink/EAPController/logs/server.log &
-fi
-if bashio::config.has_value 'show_mongodb_logs' && bashio::config.true 'show_mongodb_logs'; then
-  gosu "${PUSERNAME}" tail -F -n 0 /opt/tplink/EAPController/logs/mongod.log &
-fi
-
 cd /opt/tplink/EAPController/lib
 exec gosu "${PUSERNAME}" "${@}"

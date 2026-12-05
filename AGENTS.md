@@ -55,13 +55,14 @@ Other key files:
 - `rootfs/etc/cont-init.d/01-omada-init`: Runs synchronously before S6 services start; creates the `omada` user/group (`508:508`), creates `/data/{data/db,data/keystore,logs}`, symlinks `/opt/tplink/EAPController/{data,logs}` to `/data/{data,logs}`, and fixes directory ownership only when needed.
 - `rootfs/etc/services.d/mongodb/run`: Runs internal `mongod` as UID/GID `508:508` (`omada`) on `127.0.0.1:27217` with `--dbpath /opt/tplink/EAPController/data/db`.
 - `rootfs/etc/services.d/omada-controller/run`: Launches `/entrypoint.sh /usr/bin/java ... com.tplink.smb.omada.starter.OmadaLinuxMain`.
+- `rootfs/etc/services.d/log-server/run` & `rootfs/etc/services.d/log-mongodb/run`: Dedicated S6 services that tail `server.log` / `mongod.log` as `omada` when `show_server_logs` / `show_mongodb_logs` is enabled (and exit once via `s6-svc -O .` when disabled).
 - `entrypoint.sh`:
-  - Reads add-on options via `bashio` (`enable_hass_ssl`, `certfile`, `keyfile`, `upgrade_https_port`, `show_server_logs`, `show_mongodb_logs`).
+  - Reads add-on options via `bashio` (`enable_hass_ssl`, `certfile`, `keyfile`, `upgrade_https_port`).
   - Restores missing property files from `properties.defaults/`.
   - Imports HA SSL cert/key into PKCS12 keystore (`data/keystore/eap.keystore`) when `enable_hass_ssl` is true.
   - Writes port overrides and `mongo.external=true` / `eap.mongod.uri=mongodb://127.0.0.1:27217/omada` into `omada.properties` (telling Omada not to spawn its own MongoDB).
   - Injects `cloudsdk-*.jar` into the Java classpath if present.
-  - Waits for internal MongoDB (`127.0.0.1:27217`) to accept connections, tails `server.log` / `mongod.log` in the background according to config, then `exec gosu omada "${@}"`.
+  - Waits for internal MongoDB (`127.0.0.1:27217`) to accept connections, then `exec gosu omada "${@}"`.
 - `S6_SERVICES_GRACETIME=55000` (in Dockerfiles) pairs with `stop_timeout: 60` (in `config.yaml`) to give MongoDB time to shut down cleanly.
 - `healthcheck.sh`: Checks `https://127.0.0.1:${MANAGE_HTTPS_PORT:-8043}/api/info`.
 
