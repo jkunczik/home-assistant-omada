@@ -1,7 +1,7 @@
 ---
 name: Omada Controller Beta
 image: jeruntu/home-assistant-omada-beta
-version: beta-6.4.0.25
+version: beta-6.4.0.41
 slug: omada_controller_beta
 description: TP-Link Omada Controller software
 webui: https://[HOST]:[PORT:8043]
@@ -18,7 +18,7 @@ options:
   enable_hass_ssl: false
   certfile: /ssl/fullchain.pem
   keyfile: /ssl/privkey.pem
-  upgrade_https_port: 8043
+  upgrade_https_port: 8044
   show_mongodb_logs: false
   show_server_logs: true
 schema:
