@@ -97,9 +97,8 @@ jobs:
           file: "${{ env.DOCKERFILE }}"
           platforms: "${{ env.PLATFORMS }}"
           tags: "${{ env.TAG_PREFIX }}:${{ env.VERSION_OMADA }}"
-          build-args: |
-            INSTALL_VER=${{ env.VERSION_OMADA }}
-            BUILD_VERSION=${{ env.VERSION_HA }}
+          build-args: INSTALL_VER=${{ env.VERSION_OMADA }}
+          labels: io.hass.version=${{ env.VERSION_HA }}
           push: false
           cache-from: type=gha,scope=${{ matrix.target }}
           cache-to: type=gha,mode=max,scope=${{ matrix.target }}
