@@ -9,8 +9,9 @@ jobs:
   build-and-push:
     runs-on: ubuntu-24.04
     strategy:
+      fail-fast: false
       matrix:
-        target: ["beta", "stable", "stable-v6", "stable-no-avx", "stable-v6-haos"]
+        target: ["beta", "stable-v6", "stable-no-avx", "stable-v6-haos"]
 
     steps:
       - name: Checkout the code

@@ -72,8 +72,8 @@ if [ "${OMADA_MAJOR_VER}" = "6" ]; then
   apt-get update
   apt-get install --no-install-recommends -y mongodb-org-server
 else
-  # Install default MongoDB for older versions (Ubuntu repo)
-  apt-get install --no-install-recommends -y mongodb-server-core
+  echo "ERROR: Omada v${OMADA_MAJOR_VER} (${OMADA_VER}) is not supported by this Dockerfile (Omada v6+ only)."
+  exit 1
 fi
 
 # Install Java
