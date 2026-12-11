@@ -1,6 +1,6 @@
 ---
 name: Omada Controller Dev
-version: beta-6.4.0.41-ha3
+version: beta-6.4.0.51
 slug: omada_controller_dev
 description: TP-Link Omada Controller software
 webui: https://[HOST]:[PORT:8043]
