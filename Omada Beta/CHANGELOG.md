@@ -1,5 +1,9 @@
 # Changelog
 
+## beta-6.4.0.53 2026-12-16
+
+- Updated to Omada version beta-6.4.0.53
+
 ## beta-6.4.0.51 2026-12-12
 
 - Updated to Omada version beta-6.4.0.51
