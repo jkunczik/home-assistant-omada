@@ -23,7 +23,7 @@ This add-on integrates the Omada Controller directly into Home Assistant, suppor
 
 **NOTE (v5 → v6):** To upgrade from v5 to v6, you must install the appropriate `Omada Stable v6` add-on separately, manually back up your v5 configuration (via the Omada web interface), and restore it into the new v6 instance. Automatic migration is not supported.
 
-**NOTE (v6.3 → v6.4):** Omada v6.4 (currently in `Omada Beta`) introduces stricter upgrade requirements. Take a backup before upgrading:
+**NOTE (v6.3 → v6.4):** Omada v6.4 introduces stricter upgrade requirements. Take a backup before upgrading:
 
 - You **must upgrade from v6.3** — v6.2 and older cannot upgrade directly to v6.4.
 - Devices running firmware that v6.4 no longer supports block the upgrade (the controller refuses to start, without changing your data, until those devices are updated on v6.3).

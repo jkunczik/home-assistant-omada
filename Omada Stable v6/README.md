@@ -10,6 +10,12 @@ This add-on brings the Omada Controller v6 directly into Home Assistant on 64-bi
 
 To upgrade from v5 to v6, back up your v5 configuration via the Omada web UI and restore it into this add-on. See the [main README](https://github.com/jkunczik/home-assistant-omada#readme) for full configuration and upgrade details.
 
+**NOTE (v6.3 → v6.4):** Omada v6.4 introduces stricter upgrade requirements. Back up your v6.3 configuration via the Omada web UI and restore it into this add-on. See the [main README](https://github.com/jkunczik/home-assistant-omada#readme) for full configuration and upgrade details.
+
+- You **must upgrade from v6.3** — v6.2 and older cannot upgrade directly to v6.4.
+- Devices running firmware that v6.4 no longer supports block the upgrade (the controller refuses to start, without changing your data, until those devices are updated on v6.3).
+- The firmware upgrade port changed to **`8044/tcp`** (`upgrade_https_port` can no longer share management port `8043`). Existing users upgrading to v6.4 should update `upgrade_https_port` to `8044` in the add-on configuration and ensure `8044/tcp` is reachable from managed devices.
+
 ## Contribution
 
 This add-on was originally inspired by Matt Bentley's
