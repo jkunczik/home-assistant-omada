@@ -30,3 +30,9 @@ configuration:
   show_server_logs:
     name: Show Server Logs
     description: Enable this to see the main Omada Controller server logs. Defaults to true.
+  java_max_heap_mb:
+    name: Java Maximum Heap (MB)
+    description: Maximum Java heap for the Omada Controller in MB. Leave empty for the default (1024).
+  mongodb_cache_gb:
+    name: MongoDB Cache Size (GB)
+    description: Maximum WiredTiger cache for MongoDB in GB (minimum 0.256). Leave empty for the MongoDB default, 50% of (RAM - 1 GB).

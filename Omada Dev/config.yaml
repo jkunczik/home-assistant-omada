@@ -35,4 +35,6 @@ schema:
   upgrade_https_port: port
   show_mongodb_logs: bool
   show_server_logs: bool
+  java_max_heap_mb: int(256,)?
+  mongodb_cache_gb: float(0.256,)?
 host_network: true

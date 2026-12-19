@@ -1,4 +1,6 @@
 #!/usr/bin/with-contenv bashio
 
+JAVA_MAX_HEAP_MB="$(bashio::config 'java_max_heap_mb' 1024)"
+
 # start the controller
-exec /entrypoint.sh /usr/bin/java -server -Xms128m -Xmx1024m -XX:MaxHeapFreeRatio=60 -XX:MinHeapFreeRatio=30 -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/opt/tplink/EAPController/logs/java_heapdump.hprof -Djava.awt.headless=true --add-opens java.base/java.util=ALL-UNNAMED -cp "/opt/tplink/EAPController/lib/*:/opt/tplink/EAPController/properties" com.tplink.smb.omada.starter.OmadaLinuxMain
+exec /entrypoint.sh /usr/bin/java -server -Xms128m "-Xmx${JAVA_MAX_HEAP_MB}m" -XX:MaxHeapFreeRatio=60 -XX:MinHeapFreeRatio=30 -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/opt/tplink/EAPController/logs/java_heapdump.hprof -Djava.awt.headless=true --add-opens java.base/java.util=ALL-UNNAMED -cp "/opt/tplink/EAPController/lib/*:/opt/tplink/EAPController/properties" com.tplink.smb.omada.starter.OmadaLinuxMain
