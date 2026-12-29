@@ -57,9 +57,10 @@ Other key files:
 ### S6 Services & Entrypoint (`Omada Dev/rootfs/` & `Omada Dev/entrypoint.sh`)
 
 - `rootfs/etc/cont-init.d/01-omada-init`: Runs synchronously before S6 services start; creates the `omada` user/group (`508:508`), creates `/data/{data/db,data/keystore,logs}`, symlinks `/opt/tplink/EAPController/{data,logs}` to `/data/{data,logs}`, and fixes directory ownership only when needed.
-- `rootfs/etc/services.d/mongodb/run`: Runs internal `mongod` as UID/GID `508:508` (`omada`) on `127.0.0.1:27217` with `--dbpath /opt/tplink/EAPController/data/db`.
-- `rootfs/etc/services.d/omada-controller/run`: Launches `/entrypoint.sh /usr/bin/java ... com.tplink.smb.omada.starter.OmadaLinuxMain`.
-- `rootfs/etc/services.d/log-server/run` & `rootfs/etc/services.d/log-mongodb/run`: Dedicated S6 services that tail `server.log` / `mongod.log` as `omada` when `show_server_logs` / `show_mongodb_logs` is enabled (and exit once via `s6-svc -O .` when disabled).
+- `rootfs/etc/s6-overlay/s6-rc.d/mongodb/run`: Runs internal `mongod` as UID/GID `508:508` (`omada`) on `127.0.0.1:27217` with `--dbpath /opt/tplink/EAPController/data/db`.
+- `rootfs/etc/s6-overlay/s6-rc.d/omada-controller/run`: Launches `/entrypoint.sh /usr/bin/java ... com.tplink.smb.omada.starter.OmadaLinuxMain`.
+- `rootfs/etc/s6-overlay/s6-rc.d/omada-controller/dependencies.d/mongodb`: Makes s6 stop the controller before MongoDB. `timeout-kill` (30000 ms) force-kills a controller that hangs on stop (known in Omada 6.3), so MongoDB still has time to shut down cleanly within `stop_timeout: 60`.
+- `rootfs/etc/s6-overlay/s6-rc.d/log-server/run` & `rootfs/etc/s6-overlay/s6-rc.d/log-mongodb/run`: Dedicated S6 services that tail `server.log` / `mongod.log` as `omada` when `show_server_logs` / `show_mongodb_logs` is enabled (and idle via `sleep infinity` when disabled, since s6 would restart a service that exits). The controller and MongoDB depend on their log service, so the logs also cover startup and shutdown.
 - `entrypoint.sh`:
   - Reads add-on options via `bashio` (`enable_hass_ssl`, `certfile`, `keyfile`, `upgrade_https_port`).
   - Restores missing property files from `properties.defaults/`.
@@ -67,7 +68,8 @@ Other key files:
   - Writes port overrides and `mongo.external=true` / `eap.mongod.uri=mongodb://127.0.0.1:27217/omada` into `omada.properties` (telling Omada not to spawn its own MongoDB).
   - Injects `cloudsdk-*.jar` into the Java classpath if present.
   - Waits for internal MongoDB (`127.0.0.1:27217`) to accept connections, then `exec gosu omada "${@}"`.
-- `S6_SERVICES_GRACETIME=55000` (in Dockerfiles) pairs with `stop_timeout: 60` (in `config.yaml`) to give MongoDB time to shut down cleanly.
+- Shutdown must fit within `stop_timeout: 60` (in `config.yaml`): up to 30 seconds for the controller (`timeout-kill`), the rest for MongoDB.
+- New services belong in `rootfs/etc/s6-overlay/s6-rc.d/` with an empty file in `rootfs/etc/s6-overlay/user-bundles.d/user/contents.d/`. Do not use the legacy `services.d`.
 - `healthcheck.sh`: Checks `https://127.0.0.1:${MANAGE_HTTPS_PORT:-8043}/api/info`.
 
 ## Common Workflows & Conventions
@@ -87,6 +89,13 @@ Other key files:
 3. **Beta updates**: Update `Omada Beta/config.yaml`, `Omada Beta/CHANGELOG.md`, and typically `Omada Dev/config.yaml` to match.
 4. **Add-on-only releases (`-ha<N>` suffix)**: Whenever releasing a Dockerfile, script, or runtime fix without changing the upstream Omada version, append `-ha1` (or increment `-ha2`, etc.) to `version` in `config.yaml` **and** prepend a corresponding entry to `CHANGELOG.md` for every affected active variant (`Omada Beta`, `Omada Stable v6`, `Omada Stable v6 (HA OS)`, `Omada Stable v6 NO-AVX`, plus `Omada Dev/config.yaml`). **Never bump `Omada Stable` (v5)** — it is frozen at `5.15.24.19`. Both CI and `Omada Dev/install.sh` strip `-ha[0-9]+$` to obtain `VERSION_OMADA` for download, while CI tags the published Docker image with the full `VERSION_HA`.
    - **Important:** `docker-publish.yaml` skips building/pushing if `<image>:<VERSION_HA>` already exists on Docker Hub. Any runtime/Dockerfile change that needs to be published for an existing Omada version **must** bump `version` in `config.yaml` and update `CHANGELOG.md`.
+   - **TODO before the next Stable v6 release:** the shutdown fix is not released to Stable v6 yet. Add these lines to all three `CHANGELOG.md` files, then remove this note:
+
+     ```markdown
+     - Fix MongoDB sometimes being force-killed on stop instead of shutting down cleanly
+     - Stop the Omada Controller before MongoDB, and force-kill the controller if it has not stopped after 30 seconds (it can hang on stop in Omada 6.3)
+     ```
+
 5. **Changelog format**: Prepend entries at the top of `CHANGELOG.md` following the existing style:
 
    ```markdown
@@ -132,5 +141,5 @@ docker buildx build --platform linux/amd64 -f "Omada Dev/noavx.dockerfile" \
 
 - **Shared build context**: Changes in `Omada Dev/` (`Dockerfile`, `install.sh`, `entrypoint.sh`, `healthcheck.sh`, `rootfs/`) affect **all** active v6/Beta add-on variants on their next build. Verify compatibility with `Stable v6`, `Beta`, `haos.dockerfile` (Ubuntu 22.04 / MongoDB 7.0), and `noavx.dockerfile`. Do **not** bump or modify frozen `Omada Stable` (v5).
 - **Version bumps & changelogs**: Always bump `version` (with `-ha<N>` for add-on-only fixes) in `config.yaml` and update `CHANGELOG.md` for all affected active published variants (`Omada Beta`, `Omada Stable v6`, `Omada Stable v6 (HA OS)`, `Omada Stable v6 NO-AVX`, plus `Omada Dev/config.yaml`) when shipping changes to `Omada Dev/` — otherwise CI skips publishing the updated images and Home Assistant users will not receive the update or see release notes.
-- **Script permissions**: Preserve executable permissions (`chmod +x`) on `install.sh`, `entrypoint.sh`, `healthcheck.sh`, `rootfs/etc/cont-init.d/*`, `rootfs/etc/services.d/*/run`, and `test_dev.sh`.
+- **Script permissions**: Preserve executable permissions (`chmod +x`) on `install.sh`, `entrypoint.sh`, `healthcheck.sh`, `rootfs/etc/cont-init.d/*`, `rootfs/etc/s6-overlay/s6-rc.d/*/run`, and `test_dev.sh`.
 - **Shell scripts**: `install.sh` runs under `bash` (`#!/usr/bin/env bash`), `entrypoint.sh` and S6 `run` scripts use `bashio`, and `healthcheck.sh` uses POSIX `#!/bin/sh`. Keep scripts compatible with their respective shells and safe with `set -e`.
