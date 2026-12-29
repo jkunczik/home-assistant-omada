@@ -4,6 +4,7 @@
 
 - Updated to Omada version beta-6.4.0.55 (Release Candidate)
 - Add optional `java_max_heap_mb` and `mongodb_cache_gb` add-on options to limit memory usage
+- Fix add-on intermittently hanging on stop until it was force-killed, which prevented MongoDB from shutting down cleanly
 
 ## beta-6.4.0.53 2026-12-16
 
