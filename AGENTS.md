@@ -57,8 +57,9 @@ Other key files:
 ### S6 Services & Entrypoint (`Omada Dev/rootfs/` & `Omada Dev/entrypoint.sh`)
 
 - `rootfs/etc/cont-init.d/01-omada-init`: Runs synchronously before S6 services start; creates the `omada` user/group (`508:508`), creates `/data/{data/db,data/keystore,logs}`, symlinks `/opt/tplink/EAPController/{data,logs}` to `/data/{data,logs}`, and fixes directory ownership only when needed.
-- `rootfs/etc/services.d/mongodb/run`: Runs internal `mongod` as UID/GID `508:508` (`omada`) on `127.0.0.1:27217` with `--dbpath /opt/tplink/EAPController/data/db`.
-- `rootfs/etc/services.d/omada-controller/run`: Launches `/entrypoint.sh /usr/bin/java ... com.tplink.smb.omada.starter.OmadaLinuxMain`.
+- `rootfs/etc/s6-overlay/s6-rc.d/mongodb/run`: Runs internal `mongod` as UID/GID `508:508` (`omada`) on `127.0.0.1:27217` with `--dbpath /opt/tplink/EAPController/data/db`.
+- `rootfs/etc/s6-overlay/s6-rc.d/omada-controller/run`: Launches `/entrypoint.sh /usr/bin/java ... com.tplink.smb.omada.starter.OmadaLinuxMain`.
+- `rootfs/etc/s6-overlay/s6-rc.d/omada-controller/dependencies.d/mongodb`: Makes s6 stop the controller before MongoDB. `timeout-kill` (30000 ms) force-kills a controller that hangs on stop (known in Omada 6.3), so MongoDB still has time to shut down cleanly within `stop_timeout: 60`.
 - `rootfs/etc/services.d/log-server/run` & `rootfs/etc/services.d/log-mongodb/run`: Dedicated S6 services that tail `server.log` / `mongod.log` as `omada` when `show_server_logs` / `show_mongodb_logs` is enabled (and idle via `sleep infinity` when disabled, since exiting can leave s6-overlay waiting at startup and block shutdown).
 - `entrypoint.sh`:
   - Reads add-on options via `bashio` (`enable_hass_ssl`, `certfile`, `keyfile`, `upgrade_https_port`).
@@ -132,5 +133,5 @@ docker buildx build --platform linux/amd64 -f "Omada Dev/noavx.dockerfile" \
 
 - **Shared build context**: Changes in `Omada Dev/` (`Dockerfile`, `install.sh`, `entrypoint.sh`, `healthcheck.sh`, `rootfs/`) affect **all** active v6/Beta add-on variants on their next build. Verify compatibility with `Stable v6`, `Beta`, `haos.dockerfile` (Ubuntu 22.04 / MongoDB 7.0), and `noavx.dockerfile`. Do **not** bump or modify frozen `Omada Stable` (v5).
 - **Version bumps & changelogs**: Always bump `version` (with `-ha<N>` for add-on-only fixes) in `config.yaml` and update `CHANGELOG.md` for all affected active published variants (`Omada Beta`, `Omada Stable v6`, `Omada Stable v6 (HA OS)`, `Omada Stable v6 NO-AVX`, plus `Omada Dev/config.yaml`) when shipping changes to `Omada Dev/` — otherwise CI skips publishing the updated images and Home Assistant users will not receive the update or see release notes.
-- **Script permissions**: Preserve executable permissions (`chmod +x`) on `install.sh`, `entrypoint.sh`, `healthcheck.sh`, `rootfs/etc/cont-init.d/*`, `rootfs/etc/services.d/*/run`, and `test_dev.sh`.
+- **Script permissions**: Preserve executable permissions (`chmod +x`) on `install.sh`, `entrypoint.sh`, `healthcheck.sh`, `rootfs/etc/cont-init.d/*`, `rootfs/etc/services.d/*/run`, `rootfs/etc/s6-overlay/s6-rc.d/*/run`, and `test_dev.sh`.
 - **Shell scripts**: `install.sh` runs under `bash` (`#!/usr/bin/env bash`), `entrypoint.sh` and S6 `run` scripts use `bashio`, and `healthcheck.sh` uses POSIX `#!/bin/sh`. Keep scripts compatible with their respective shells and safe with `set -e`.
