@@ -86,7 +86,7 @@ Other key files:
    - `Omada Stable v6/`
    - `Omada Stable v6 (HA OS)/`
    - `Omada Stable v6 NO-AVX/`
-   - **TODO before the next Stable v6 release:** the memory options are currently exposed in Beta/Dev only. Add these lines to `schema` in all three `config.yaml` files, mention them in each `CHANGELOG.md`, then remove this note:
+   - **TODO before the next Stable v6 release:** the memory options are currently exposed in Beta/Dev only. Add these lines to `schema` in all three `config.yaml` files, mention them in each `CHANGELOG.md`, remove "currently Beta only" from `README.md`, then remove this note:
 
      ```yaml
      java_max_heap_mb: int(256,)?
