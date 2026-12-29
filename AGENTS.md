@@ -88,6 +88,13 @@ Other key files:
 3. **Beta updates**: Update `Omada Beta/config.yaml`, `Omada Beta/CHANGELOG.md`, and typically `Omada Dev/config.yaml` to match.
 4. **Add-on-only releases (`-ha<N>` suffix)**: Whenever releasing a Dockerfile, script, or runtime fix without changing the upstream Omada version, append `-ha1` (or increment `-ha2`, etc.) to `version` in `config.yaml` **and** prepend a corresponding entry to `CHANGELOG.md` for every affected active variant (`Omada Beta`, `Omada Stable v6`, `Omada Stable v6 (HA OS)`, `Omada Stable v6 NO-AVX`, plus `Omada Dev/config.yaml`). **Never bump `Omada Stable` (v5)** — it is frozen at `5.15.24.19`. Both CI and `Omada Dev/install.sh` strip `-ha[0-9]+$` to obtain `VERSION_OMADA` for download, while CI tags the published Docker image with the full `VERSION_HA`.
    - **Important:** `docker-publish.yaml` skips building/pushing if `<image>:<VERSION_HA>` already exists on Docker Hub. Any runtime/Dockerfile change that needs to be published for an existing Omada version **must** bump `version` in `config.yaml` and update `CHANGELOG.md`.
+   - **TODO before the next Stable v6 release:** the shutdown fix is not released to Stable v6 yet. Add these lines to all three `CHANGELOG.md` files, then remove this note:
+
+     ```markdown
+     - Fix MongoDB sometimes being force-killed on stop instead of shutting down cleanly
+     - Stop the Omada Controller before MongoDB, and force-kill the controller if it has not stopped after 30 seconds (it can hang on stop in Omada 6.3)
+     ```
+
 5. **Changelog format**: Prepend entries at the top of `CHANGELOG.md` following the existing style:
 
    ```markdown

@@ -1,10 +1,5 @@
 # Changelog
 
-## Version release 6.3.0.112-ha3 2026-12-29
-
-- Fix MongoDB sometimes being force-killed on stop instead of shutting down cleanly
-- Stop the Omada Controller before MongoDB, and force-kill the controller if it has not stopped after 30 seconds (it can hang on stop in Omada 6.3)
-
 ## Version release 6.3.0.112-ha2 2026-12-05
 
 - Add configurable `manage_http_port`, `manage_https_port`, `portal_http_port`, and `portal_https_port` add-on options
