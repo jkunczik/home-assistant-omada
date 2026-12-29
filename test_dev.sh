@@ -2,7 +2,7 @@
 set -eu
 
 # Usage: ./test_dev.sh [ARCH] [VERSION] [IMAGE_NAME]
-# Example: ./test_dev.sh amd64 beta-6.4.0.41 my-omada:test
+# Example: ./test_dev.sh amd64 beta-6.4.0.55 my-omada:test
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DEV_DIR="${SCRIPT_DIR}/Omada Dev"
@@ -17,9 +17,7 @@ case "${HOST_ARCH}" in
 esac
 
 # Read defaults from Omada Dev/config.yaml
-# shortcut: literals below are fallbacks only used if config.yaml is unreadable; update if the active Dev default changes.
 DEFAULT_VERSION="$(sed -nE 's/^version:[[:space:]]*["'\'']?([^"'\''[:space:]]+)["'\'']?.*$/\1/p' "${CONFIG_FILE}" | head -n 1 | sed -E 's/-ha[0-9]+$//')"
-DEFAULT_VERSION="${DEFAULT_VERSION:-beta-6.4.0.41}"
 
 MANAGE_HTTP_PORT="${MANAGE_HTTP_PORT:-8088}"
 MANAGE_HTTPS_PORT="${MANAGE_HTTPS_PORT:-8043}"
@@ -31,7 +29,7 @@ UPGRADE_HTTPS_PORT="${UPGRADE_HTTPS_PORT:-${DEFAULT_UPGRADE_HTTPS_PORT:-8044}}"
 
 # Configuration
 ARCH="${1:-${DEFAULT_ARCH}}"
-VERSION="${2:-${DEFAULT_VERSION}}"
+VERSION="${2:-${DEFAULT_VERSION:?no version found in ${CONFIG_FILE}, pass VERSION as the second argument}}"
 IMAGE_NAME="${3:-omada-dev:test}"
 
 case "${ARCH}" in
