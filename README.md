@@ -51,6 +51,10 @@ To install this third-party add-on:
 - **Firmware Upgrade HTTPS Port** (`upgrade_https_port`): Port used for HTTPS firmware upgrades (`8043` on v6.3 and earlier; `8044` required on v6.4+).
 - **Show Server Logs** (`show_server_logs`): Stream the Omada Controller `server.log` into the add-on log output (enabled by default).
 - **Show MongoDB Logs** (`show_mongodb_logs`): Stream the internal `mongod.log` into the add-on log output for debugging database issues (disabled by default).
+- **Java Maximum Heap** (`java_max_heap_mb`, currently Beta only): Maximum Java heap for the Omada Controller in MB (default `1024`, minimum `256`). Setting this too low can make the controller slow or crash; `512` is a reasonable value for systems with little memory.
+- **MongoDB Cache Size** (`mongodb_cache_gb`, currently Beta only): Maximum MongoDB cache in GB (minimum `0.25`). Leave empty for the MongoDB default, 50% of (RAM - 1 GB). Lower values save memory but can cause more disk reads.
+
+The two memory options are empty by default. In Home Assistant, turn on **Show unused optional configuration options** to see them.
 
 ## Cloudflare Tunnel
 

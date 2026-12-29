@@ -6,6 +6,12 @@ bashio::log.info "Starting internal MongoDB..."
 DATA_DIR="/opt/tplink/EAPController/data/db"
 LOG_DIR="/opt/tplink/EAPController/logs"
 
+MONGOD_ARGS=()
+if bashio::config.has_value 'mongodb_cache_gb'; then
+  MONGOD_ARGS+=(--wiredTigerCacheSizeGB "$(bashio::config 'mongodb_cache_gb')")
+fi
+
 exec gosu 508:508 mongod \
     --dbpath "$DATA_DIR" --port 27217 --bind_ip 127.0.0.1 \
-    --logpath "$LOG_DIR/mongod.log" --logappend
+    --logpath "$LOG_DIR/mongod.log" --logappend \
+    "${MONGOD_ARGS[@]}"
