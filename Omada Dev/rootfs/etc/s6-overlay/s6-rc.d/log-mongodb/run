@@ -5,4 +5,5 @@ if bashio::config.has_value 'show_mongodb_logs' && bashio::config.true 'show_mon
   exec gosu omada tail -F -n 0 /opt/tplink/EAPController/logs/mongod.log
 fi
 
-exec s6-svc -O .
+# Stay up when disabled: s6 expects a longrun to keep running and would restart it
+exec sleep infinity
