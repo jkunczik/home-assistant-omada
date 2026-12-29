@@ -1,5 +1,9 @@
 # Changelog
 
+## Version release 6.3.0.112-ha3 2026-12-29
+
+- Fix add-on intermittently hanging on stop until it was force-killed, which prevented MongoDB from shutting down cleanly
+
 ## Version release 6.3.0.112-ha2 2026-12-05
 
 - Add configurable `manage_http_port`, `manage_https_port`, `portal_http_port`, and `portal_https_port` add-on options

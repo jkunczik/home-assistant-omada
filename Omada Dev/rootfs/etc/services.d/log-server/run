@@ -5,4 +5,5 @@ if bashio::config.has_value 'show_server_logs' && bashio::config.true 'show_serv
   exec gosu omada tail -F -n 0 /opt/tplink/EAPController/logs/server.log
 fi
 
-exec s6-svc -O .
+# Stay up when disabled: exiting can leave s6-overlay waiting forever at startup, which blocks shutdown
+exec sleep infinity

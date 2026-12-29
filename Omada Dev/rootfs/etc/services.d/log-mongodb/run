@@ -5,4 +5,5 @@ if bashio::config.has_value 'show_mongodb_logs' && bashio::config.true 'show_mon
   exec gosu omada tail -F -n 0 /opt/tplink/EAPController/logs/mongod.log
 fi
 
-exec s6-svc -O .
+# Stay up when disabled: exiting can leave s6-overlay waiting forever at startup, which blocks shutdown
+exec sleep infinity

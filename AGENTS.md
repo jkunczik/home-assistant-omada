@@ -59,7 +59,7 @@ Other key files:
 - `rootfs/etc/cont-init.d/01-omada-init`: Runs synchronously before S6 services start; creates the `omada` user/group (`508:508`), creates `/data/{data/db,data/keystore,logs}`, symlinks `/opt/tplink/EAPController/{data,logs}` to `/data/{data,logs}`, and fixes directory ownership only when needed.
 - `rootfs/etc/services.d/mongodb/run`: Runs internal `mongod` as UID/GID `508:508` (`omada`) on `127.0.0.1:27217` with `--dbpath /opt/tplink/EAPController/data/db`.
 - `rootfs/etc/services.d/omada-controller/run`: Launches `/entrypoint.sh /usr/bin/java ... com.tplink.smb.omada.starter.OmadaLinuxMain`.
-- `rootfs/etc/services.d/log-server/run` & `rootfs/etc/services.d/log-mongodb/run`: Dedicated S6 services that tail `server.log` / `mongod.log` as `omada` when `show_server_logs` / `show_mongodb_logs` is enabled (and exit once via `s6-svc -O .` when disabled).
+- `rootfs/etc/services.d/log-server/run` & `rootfs/etc/services.d/log-mongodb/run`: Dedicated S6 services that tail `server.log` / `mongod.log` as `omada` when `show_server_logs` / `show_mongodb_logs` is enabled (and idle via `sleep infinity` when disabled, since exiting can leave s6-overlay waiting at startup and block shutdown).
 - `entrypoint.sh`:
   - Reads add-on options via `bashio` (`enable_hass_ssl`, `certfile`, `keyfile`, `upgrade_https_port`).
   - Restores missing property files from `properties.defaults/`.
