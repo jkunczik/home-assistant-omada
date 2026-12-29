@@ -26,10 +26,6 @@ RUN /install.sh && rm /install.sh
 # copy entrypoint after the installation, to avoid rebuilding whole image
 COPY entrypoint.sh /
 
-# Set s6-overlay timeouts
-# S6_SERVICES_GRACETIME: time (ms) to wait for services to stop (default 3000)
-ENV S6_SERVICES_GRACETIME=55000
-
 # Copy rootfs
 COPY rootfs /
 

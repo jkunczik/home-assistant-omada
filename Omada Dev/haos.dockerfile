@@ -14,8 +14,6 @@ RUN /install.sh && rm /install.sh
 
 COPY entrypoint.sh /
 
-ENV S6_SERVICES_GRACETIME=55000
-
 COPY rootfs /
 
 WORKDIR /opt/tplink/EAPController/lib
