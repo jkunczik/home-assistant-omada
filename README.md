@@ -84,17 +84,17 @@ A helper script `test_dev.sh` is provided in the root of the repository to simpl
 The script automatically detects your architecture and creates a mock Home Assistant environment with a valid `options.json`.
 
 ```bash
-# Run the test script (auto-detects architecture, uses default version)
+# Run the test script (auto-detects architecture, uses the version from Omada Dev/config.yaml)
 ./test_dev.sh
 
 # Run with specific Architecture
 ./test_dev.sh amd64
 
 # Run with specific Architecture and Version
-./test_dev.sh aarch64 beta-6.0.0.23
+./test_dev.sh aarch64 6.3.0.112
 
 # Run with specific Architecture, Version and Image Name
-./test_dev.sh amd64 beta-6.0.0.23 my-custom-omada:test
+./test_dev.sh amd64 beta-6.4.0.55 my-custom-omada:test
 ```
 
 The Web UI will be available at `https://localhost:8043`. You can inspect the logs directly in your terminal.
@@ -107,7 +107,7 @@ If you prefer to build manually, ensure you provide the required build arguments
 # Build from the repository root
 docker build \
   --build-arg BUILD_ARCH=amd64 \
-  --build-arg INSTALL_VER=6.0.0.23 \
+  --build-arg INSTALL_VER=6.3.0.112 \
   -t omada-dev:local \
   "Omada Dev"
 ```
