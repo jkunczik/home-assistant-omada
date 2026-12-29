@@ -57,12 +57,12 @@ Other key files:
 ### S6 Services & Entrypoint (`Omada Dev/rootfs/` & `Omada Dev/entrypoint.sh`)
 
 - `rootfs/etc/cont-init.d/01-omada-init`: Runs synchronously before S6 services start; creates the `omada` user/group (`508:508`), creates `/data/{data/db,data/keystore,logs}`, symlinks `/opt/tplink/EAPController/{data,logs}` to `/data/{data,logs}`, and fixes directory ownership only when needed.
-- `rootfs/etc/s6-overlay/s6-rc.d/mongodb/run`: Runs internal `mongod` as UID/GID `508:508` (`omada`) on `127.0.0.1:27217` with `--dbpath /opt/tplink/EAPController/data/db`.
-- `rootfs/etc/s6-overlay/s6-rc.d/omada-controller/run`: Launches `/entrypoint.sh /usr/bin/java ... com.tplink.smb.omada.starter.OmadaLinuxMain`.
+- `rootfs/etc/s6-overlay/s6-rc.d/mongodb/run`: Runs internal `mongod` as UID/GID `508:508` (`omada`) on `127.0.0.1:27217` with `--dbpath /opt/tplink/EAPController/data/db`. Sets `--wiredTigerCacheSizeGB` when `mongodb_cache_gb` is configured.
+- `rootfs/etc/s6-overlay/s6-rc.d/omada-controller/run`: Launches `/entrypoint.sh /usr/bin/java ... com.tplink.smb.omada.starter.OmadaLinuxMain`, with the maximum heap from `java_max_heap_mb` (default 1024).
 - `rootfs/etc/s6-overlay/s6-rc.d/omada-controller/dependencies.d/mongodb`: Makes s6 stop the controller before MongoDB. `timeout-kill` (30000 ms) force-kills a controller that hangs on stop (known in Omada 6.3), so MongoDB still has time to shut down cleanly within `stop_timeout: 60`.
 - `rootfs/etc/s6-overlay/s6-rc.d/log-server/run` & `rootfs/etc/s6-overlay/s6-rc.d/log-mongodb/run`: Dedicated S6 services that tail `server.log` / `mongod.log` as `omada` when `show_server_logs` / `show_mongodb_logs` is enabled (and idle via `sleep infinity` when disabled, since s6 would restart a service that exits). The controller and MongoDB depend on their log service, so the logs also cover startup and shutdown.
 - `entrypoint.sh`:
-  - Reads add-on options via `bashio` (`enable_hass_ssl`, `certfile`, `keyfile`, `upgrade_https_port`).
+  - Reads add-on options via `bashio` (`enable_hass_ssl`, `certfile`, `keyfile`, `manage_http_port`, `manage_https_port`, `portal_http_port`, `portal_https_port`, `upgrade_https_port`).
   - Restores missing property files from `properties.defaults/`.
   - Imports HA SSL cert/key into PKCS12 keystore (`data/keystore/eap.keystore`) when `enable_hass_ssl` is true.
   - Writes port overrides and `mongo.external=true` / `eap.mongod.uri=mongodb://127.0.0.1:27217/omada` into `omada.properties` (telling Omada not to spawn its own MongoDB).
@@ -70,7 +70,7 @@ Other key files:
   - Waits for internal MongoDB (`127.0.0.1:27217`) to accept connections, then `exec gosu omada "${@}"`.
 - Shutdown must fit within `stop_timeout: 60` (in `config.yaml`): up to 30 seconds for the controller (`timeout-kill`), the rest for MongoDB.
 - New services belong in `rootfs/etc/s6-overlay/s6-rc.d/` with an empty file in `rootfs/etc/s6-overlay/user-bundles.d/user/contents.d/`. Do not use the legacy `services.d`.
-- `healthcheck.sh`: Checks `https://127.0.0.1:${MANAGE_HTTPS_PORT:-8043}/api/info`.
+- `healthcheck.sh`: Checks `https://127.0.0.1:<port>/api/info`, with the port from `manage.https.port` in `omada.properties` (falls back to `MANAGE_HTTPS_PORT`, then `8043`).
 
 ## Common Workflows & Conventions
 
@@ -121,9 +121,9 @@ Other key files:
 Use `test_dev.sh` from the repository root to build `Omada Dev` and run it with a mock `/data/options.json` (Web UI at `https://localhost:8043`):
 
 ```bash
-./test_dev.sh                              # Auto-detects host arch, default version
+./test_dev.sh                              # Auto-detects host arch, version from Omada Dev/config.yaml
 ./test_dev.sh amd64 6.3.0.112              # Specific arch and version
-./test_dev.sh aarch64 beta-6.4.0.41 my-omada:test
+./test_dev.sh aarch64 beta-6.4.0.55 my-omada:test
 ```
 
 To test alternative Dockerfiles locally:
