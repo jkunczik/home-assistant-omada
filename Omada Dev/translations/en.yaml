@@ -36,3 +36,6 @@ configuration:
   mongodb_cache_gb:
     name: MongoDB Cache Size (GB)
     description: Maximum WiredTiger cache for MongoDB in GB (minimum 0.25). Leave empty for the MongoDB default, 50% of (RAM - 1 GB).
+  skip_upgrade_check:
+    name: Skip Upgrade Check
+    description: Upgrade to v6.4 even if the add-on finds devices with unsupported firmware or data that is not from v6.3. Take a backup first.

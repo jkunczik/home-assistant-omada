@@ -37,4 +37,5 @@ schema:
   show_server_logs: bool
   java_max_heap_mb: int(256,)?
   mongodb_cache_gb: float(0.25,)?
+  skip_upgrade_check: bool?
 host_network: true
