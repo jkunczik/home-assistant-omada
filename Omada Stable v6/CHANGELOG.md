@@ -1,5 +1,9 @@
 # Changelog
 
+## Version release 6.4.0.57 2026-12-30
+
+- Updated to Omada version 6.4.0.57
+
 ## Version release 6.3.0.112-ha2 2026-12-05
 
 - Add configurable `manage_http_port`, `manage_https_port`, `portal_http_port`, and `portal_https_port` add-on options
