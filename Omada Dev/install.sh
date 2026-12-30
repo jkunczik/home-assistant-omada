@@ -141,6 +141,9 @@ done
 # the controller connects to the S6-managed MongoDB instance.
 cp -r "${OMADA_DIR}/properties/" "${OMADA_DIR}/properties.defaults"
 
+# Read by 00-omada-upgrade-check
+echo "${INSTALL_VER}" > "${OMADA_DIR}/IMAGE_OMADA_VER.txt"
+
 # Cleanup
 rm -rf /tmp/* /var/lib/apt/lists/*
 

@@ -23,10 +23,11 @@ This add-on integrates the Omada Controller directly into Home Assistant, suppor
 
 **NOTE (v5 → v6):** To upgrade from v5 to v6, you must install the appropriate `Omada Stable v6` add-on separately, manually back up your v5 configuration (via the Omada web interface), and restore it into the new v6 instance. Automatic migration is not supported.
 
-**NOTE (v6.3 → v6.4):** Omada v6.4 (currently in `Omada Beta`) introduces stricter upgrade requirements. Take a backup before upgrading:
+**NOTE (v6.3 → v6.4):** Omada v6.4 introduces stricter upgrade requirements. Take a backup before upgrading:
 
 - You **must upgrade from v6.3** — v6.2 and older cannot upgrade directly to v6.4.
-- Devices running firmware that v6.4 no longer supports block the upgrade (the controller refuses to start, without changing your data, until those devices are updated on v6.3).
+- Update devices running firmware that v6.4 no longer supports **before upgrading**, using v6.3.
+- The `Omada Stable v6` and `Omada Beta` add-ons check both requirements on the first start of v6.4, and refuse to start without changing your data if they are not met. Restore your backup to go back to v6.3. If `Omada Beta` already ran v6.4 and is stopped by this check, turn on `skip_upgrade_check`.
 - The firmware upgrade port changed to **`8044/tcp`** (`upgrade_https_port` can no longer share management port `8043`). Existing users upgrading to v6.4 should update `upgrade_https_port` to `8044` in the add-on configuration and ensure `8044/tcp` is reachable from managed devices.
 
 ## Installation
@@ -51,10 +52,11 @@ To install this third-party add-on:
 - **Firmware Upgrade HTTPS Port** (`upgrade_https_port`): Port used for HTTPS firmware upgrades (`8043` on v6.3 and earlier; `8044` required on v6.4+).
 - **Show Server Logs** (`show_server_logs`): Stream the Omada Controller `server.log` into the add-on log output (enabled by default).
 - **Show MongoDB Logs** (`show_mongodb_logs`): Stream the internal `mongod.log` into the add-on log output for debugging database issues (disabled by default).
-- **Java Maximum Heap** (`java_max_heap_mb`, currently Beta only): Maximum Java heap for the Omada Controller in MB (default `1024`, minimum `256`). Setting this too low can make the controller slow or crash; `512` is a reasonable value for systems with little memory.
-- **MongoDB Cache Size** (`mongodb_cache_gb`, currently Beta only): Maximum MongoDB cache in GB (minimum `0.25`). Leave empty for the MongoDB default, 50% of (RAM - 1 GB). Lower values save memory but can cause more disk reads.
+- **Java Maximum Heap** (`java_max_heap_mb`): Maximum Java heap for the Omada Controller in MB (default `1024`, minimum `256`). Setting this too low can make the controller slow or crash; `512` is a reasonable value for systems with little memory.
+- **MongoDB Cache Size** (`mongodb_cache_gb`): Maximum MongoDB cache in GB (minimum `0.25`). Leave empty for the MongoDB default, 50% of (RAM - 1 GB). Lower values save memory but can cause more disk reads.
+- **Skip Upgrade Check** (`skip_upgrade_check`): Upgrade to v6.4 even if the upgrade check fails. Take a backup first.
 
-The two memory options are empty by default. In Home Assistant, turn on **Show unused optional configuration options** to see them.
+The memory options and the upgrade check option are empty by default. In Home Assistant, turn on **Show unused optional configuration options** to see them.
 
 ## Cloudflare Tunnel
 

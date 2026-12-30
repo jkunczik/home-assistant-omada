@@ -1,5 +1,10 @@
 # Changelog
 
+## beta-6.4.0.55-ha1 2026-12-30
+
+- Check the v6.4 upgrade requirements on the first start, and refuse to start without changing your data if they are not met: your data must come from a fully started v6.3 or later, and no devices may run firmware that 6.4 no longer supports
+- Add optional `skip_upgrade_check` add-on option to start anyway. If you already use v6.4 and the check stops the add-on, turn this on
+
 ## beta-6.4.0.55 2026-12-29
 
 - Updated to Omada version beta-6.4.0.55 (Release Candidate)
@@ -36,7 +41,7 @@
 - Updated to Omada version beta-6.4.0.41
   - `WARNING` v6.4 adds new upgrade requirements. Read 6.4 - Upgrade Requirements and take a backup before upgrading. In short:
   - `WARNING You must upgrade from v6.3`; 6.2 and older can't upgrade directly
-  - Devices running firmware that 6.4 no longer supports block the upgrade. The container refuses to start, without changing your data, until you update them using 6.3
+  - Update devices running firmware that 6.4 no longer supports before upgrading, using 6.3. The add-on does not check this for you
   - The firmware upgrade port is now `8044/tcp` (it can no longer share management port `8043`, and v6.4 ignores `8043` in favor of `8044`). Default `upgrade_https_port` has been updated to `8044` for new installs; existing users should update `upgrade_https_port` to `8044` in the add-on configuration and ensure `8044/tcp` is reachable from managed devices
   - External MongoDB must be 4.0 or newer
 
@@ -45,7 +50,7 @@
 - Updated to Omada version beta-6.4.0.33
   - `WARNING` v6.4 adds new upgrade requirements. Read 6.4 - Upgrade Requirements and take a backup before upgrading. In short:
   - `WARNING You must upgrade from v6.3`; 6.2 and older can't upgrade directly
-  - Devices running firmware that 6.4 no longer supports block the upgrade. The container refuses to start, without changing your data, until you update them using 6.3
+  - Update devices running firmware that 6.4 no longer supports before upgrading, using 6.3. The add-on does not check this for you
   - The firmware upgrade port is now 8044/tcp
   - External MongoDB must be 4.0 or newer
 
@@ -54,7 +59,7 @@
 - Updated to Omada version beta-6.4.0.25
   - `WARNING` v6.4 adds new upgrade requirements. Read 6.4 - Upgrade Requirements and take a backup before upgrading. In short:
   - `WARNING You must upgrade from v6.3`; 6.2 and older can't upgrade directly
-  - Devices running firmware that 6.4 no longer supports block the upgrade. The container refuses to start, without changing your data, until you update them using 6.3
+  - Update devices running firmware that 6.4 no longer supports before upgrading, using 6.3. The add-on does not check this for you
   - The firmware upgrade port is now 8044/tcp
   - External MongoDB must be 4.0 or newer
 

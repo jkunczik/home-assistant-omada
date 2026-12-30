@@ -56,6 +56,7 @@ Other key files:
 
 ### S6 Services & Entrypoint (`Omada Dev/rootfs/` & `Omada Dev/entrypoint.sh`)
 
+- `rootfs/etc/cont-init.d/00-omada-upgrade-check`: Stops the container before anything touches `/data` if existing data does not meet the Omada 6.4 upgrade requirements (`upgrade_precheck.json`, written by 6.3 and later). Writes `/data/.omada_6.4_upgrade_checked` once passed. Skipped for builds older than 6.4 and by `skip_upgrade_check`.
 - `rootfs/etc/cont-init.d/01-omada-init`: Runs synchronously before S6 services start; creates the `omada` user/group (`508:508`), creates `/data/{data/db,data/keystore,logs}`, symlinks `/opt/tplink/EAPController/{data,logs}` to `/data/{data,logs}`, and fixes directory ownership only when needed.
 - `rootfs/etc/s6-overlay/s6-rc.d/mongodb/run`: Runs internal `mongod` as UID/GID `508:508` (`omada`) on `127.0.0.1:27217` with `--dbpath /opt/tplink/EAPController/data/db`. Sets `--wiredTigerCacheSizeGB` when `mongodb_cache_gb` is configured.
 - `rootfs/etc/s6-overlay/s6-rc.d/omada-controller/run`: Launches `/entrypoint.sh /usr/bin/java ... com.tplink.smb.omada.starter.OmadaLinuxMain`, with the maximum heap from `java_max_heap_mb` (default 1024).
@@ -86,22 +87,10 @@ Other key files:
    - `Omada Stable v6/`
    - `Omada Stable v6 (HA OS)/`
    - `Omada Stable v6 NO-AVX/`
-   - **TODO before the next Stable v6 release:** the memory options are currently exposed in Beta/Dev only. Add these lines to `schema` in all three `config.yaml` files, mention them in each `CHANGELOG.md`, remove "currently Beta only" from `README.md`, then remove this note:
-
-     ```yaml
-     java_max_heap_mb: int(256,)?
-     mongodb_cache_gb: float(0.25,)?
-     ```
 
 3. **Beta updates**: Update `Omada Beta/config.yaml`, `Omada Beta/CHANGELOG.md`, and typically `Omada Dev/config.yaml` to match.
 4. **Add-on-only releases (`-ha<N>` suffix)**: Whenever releasing a Dockerfile, script, or runtime fix without changing the upstream Omada version, append `-ha1` (or increment `-ha2`, etc.) to `version` in `config.yaml` **and** prepend a corresponding entry to `CHANGELOG.md` for every affected active variant (`Omada Beta`, `Omada Stable v6`, `Omada Stable v6 (HA OS)`, `Omada Stable v6 NO-AVX`, plus `Omada Dev/config.yaml`). **Never bump `Omada Stable` (v5)** — it is frozen at `5.15.24.19`. Both CI and `Omada Dev/install.sh` strip `-ha[0-9]+$` to obtain `VERSION_OMADA` for download, while CI tags the published Docker image with the full `VERSION_HA`.
    - **Important:** `docker-publish.yaml` skips building/pushing if `<image>:<VERSION_HA>` already exists on Docker Hub. Any runtime/Dockerfile change that needs to be published for an existing Omada version **must** bump `version` in `config.yaml` and update `CHANGELOG.md`.
-   - **TODO before the next Stable v6 release:** the shutdown fix is not released to Stable v6 yet. Add these lines to all three `CHANGELOG.md` files, then remove this note:
-
-     ```markdown
-     - Fix MongoDB sometimes being force-killed on stop instead of shutting down cleanly
-     - Stop the Omada Controller before MongoDB, and force-kill the controller if it has not stopped after 30 seconds (it can hang on stop in Omada 6.3)
-     ```
 
 5. **Changelog format**: Prepend entries at the top of `CHANGELOG.md` following the existing style:
 
@@ -114,7 +103,7 @@ Other key files:
 6. **Check Java/MongoDB requirements**: When bumping to a new minor/major Omada version (e.g., 6.4+), verify `Omada Dev/install.sh` selects the required OpenJDK and MongoDB versions.
 7. **Config & translations**: If adding or changing `options`/`schema` in `config.yaml`, update `Omada Dev/translations/en.yaml` (all active v6/Beta variant `translations/` directories are symlinks to `../Omada Dev/translations`).
    - Note that `Omada Stable` (v5) is frozen and decoupled (its `translations/`, `icon.png`, and `logo.png` are static copies; it uses `ports:` mapping instead of `host_network: true` and keeps `enable_workaround_509`).
-   - Note `upgrade_https_port` defaults to `8044` in 6.4+ (`Omada Beta`/`Omada Dev`) and `8043` in 6.3.x (`Omada Stable v6*`).
+   - Note `upgrade_https_port` defaults to `8044` in all active variants (required since Omada 6.4).
 
 ### Local Testing
 
