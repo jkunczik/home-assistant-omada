@@ -27,7 +27,7 @@ This add-on integrates the Omada Controller directly into Home Assistant, suppor
 
 - You **must upgrade from v6.3** — v6.2 and older cannot upgrade directly to v6.4.
 - Update devices running firmware that v6.4 no longer supports **before upgrading**, using v6.3.
-- The `Omada Stable v6` add-ons check both requirements on the first start of v6.4, and refuse to start without changing your data if they are not met. Restore your backup to go back to v6.3. `Omada Beta` does not check this.
+- The `Omada Stable v6` and `Omada Beta` add-ons check both requirements on the first start of v6.4, and refuse to start without changing your data if they are not met. Restore your backup to go back to v6.3. If `Omada Beta` already ran v6.4 and is stopped by this check, turn on `skip_upgrade_check`.
 - The firmware upgrade port changed to **`8044/tcp`** (`upgrade_https_port` can no longer share management port `8043`). Existing users upgrading to v6.4 should update `upgrade_https_port` to `8044` in the add-on configuration and ensure `8044/tcp` is reachable from managed devices.
 
 ## Installation
@@ -54,7 +54,7 @@ To install this third-party add-on:
 - **Show MongoDB Logs** (`show_mongodb_logs`): Stream the internal `mongod.log` into the add-on log output for debugging database issues (disabled by default).
 - **Java Maximum Heap** (`java_max_heap_mb`): Maximum Java heap for the Omada Controller in MB (default `1024`, minimum `256`). Setting this too low can make the controller slow or crash; `512` is a reasonable value for systems with little memory.
 - **MongoDB Cache Size** (`mongodb_cache_gb`): Maximum MongoDB cache in GB (minimum `0.25`). Leave empty for the MongoDB default, 50% of (RAM - 1 GB). Lower values save memory but can cause more disk reads.
-- **Skip Upgrade Check** (`skip_upgrade_check`, Stable v6 only): Upgrade to v6.4 even if the upgrade check fails. Take a backup first.
+- **Skip Upgrade Check** (`skip_upgrade_check`): Upgrade to v6.4 even if the upgrade check fails. Take a backup first.
 
 The memory options and the upgrade check option are empty by default. In Home Assistant, turn on **Show unused optional configuration options** to see them.
 

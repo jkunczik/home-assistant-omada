@@ -3,12 +3,11 @@ set -e
 
 # TP-Link only checks the 6.4 upgrade requirements in its own installer, which this add-on does not run.
 VERSION="$(cat /opt/tplink/EAPController/IMAGE_OMADA_VER.txt)"
-PRECHECK_FILE="/data/data/db/upgrade_precheck.json" # written by 6.3 once it has fully started
+PRECHECK_FILE="/data/data/db/upgrade_precheck.json" # written by 6.3 and later once fully started
 MARKER="/data/.omada_6.4_upgrade_checked"
 
-# Beta data can already be on 6.4 without a marker, so beta builds are not checked
 case "${VERSION}" in
-  beta*|6.[0-3].*) exit 0 ;;
+  6.[0-3].*|beta-6.[0-3].*) exit 0 ;;
 esac
 
 if [ -f "${MARKER}" ]; then
@@ -25,7 +24,7 @@ if [ -f /data/data/db/WiredTiger ] && ! bashio::config.true 'skip_upgrade_check'
       bashio::log.error "Cannot upgrade to Omada ${VERSION}: your data was not last used by a fully started 6.3 controller."
       bashio::log.error "Restore the add-on backup from before this update, and let 6.3 start fully first."
     fi
-    bashio::log.error "Your data was not changed. To upgrade anyway, turn on 'skip_upgrade_check' in the add-on configuration."
+    bashio::log.error "Your data was not changed. If this add-on already ran 6.4, or to upgrade anyway, turn on 'skip_upgrade_check' in the add-on configuration."
     exit 1
   fi
 fi

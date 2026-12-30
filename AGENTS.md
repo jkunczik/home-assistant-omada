@@ -56,7 +56,7 @@ Other key files:
 
 ### S6 Services & Entrypoint (`Omada Dev/rootfs/` & `Omada Dev/entrypoint.sh`)
 
-- `rootfs/etc/cont-init.d/00-omada-upgrade-check`: Stops the container before anything touches `/data` if existing data does not meet the Omada 6.4 upgrade requirements (`upgrade_precheck.json`, written by 6.3). Writes `/data/.omada_6.4_upgrade_checked` once passed. Skipped for beta builds and by `skip_upgrade_check`.
+- `rootfs/etc/cont-init.d/00-omada-upgrade-check`: Stops the container before anything touches `/data` if existing data does not meet the Omada 6.4 upgrade requirements (`upgrade_precheck.json`, written by 6.3 and later). Writes `/data/.omada_6.4_upgrade_checked` once passed. Skipped for builds older than 6.4 and by `skip_upgrade_check`.
 - `rootfs/etc/cont-init.d/01-omada-init`: Runs synchronously before S6 services start; creates the `omada` user/group (`508:508`), creates `/data/{data/db,data/keystore,logs}`, symlinks `/opt/tplink/EAPController/{data,logs}` to `/data/{data,logs}`, and fixes directory ownership only when needed.
 - `rootfs/etc/s6-overlay/s6-rc.d/mongodb/run`: Runs internal `mongod` as UID/GID `508:508` (`omada`) on `127.0.0.1:27217` with `--dbpath /opt/tplink/EAPController/data/db`. Sets `--wiredTigerCacheSizeGB` when `mongodb_cache_gb` is configured.
 - `rootfs/etc/s6-overlay/s6-rc.d/omada-controller/run`: Launches `/entrypoint.sh /usr/bin/java ... com.tplink.smb.omada.starter.OmadaLinuxMain`, with the maximum heap from `java_max_heap_mb` (default 1024).

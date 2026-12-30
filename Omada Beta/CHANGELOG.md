@@ -1,5 +1,10 @@
 # Changelog
 
+## beta-6.4.0.55-ha1 2026-12-30
+
+- Check the v6.4 upgrade requirements on the first start, and refuse to start without changing your data if they are not met: your data must come from a fully started v6.3 or later, and no devices may run firmware that 6.4 no longer supports
+- Add optional `skip_upgrade_check` add-on option to start anyway. If you already use v6.4 and the check stops the add-on, turn this on
+
 ## beta-6.4.0.55 2026-12-29
 
 - Updated to Omada version beta-6.4.0.55 (Release Candidate)
