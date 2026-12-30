@@ -3,6 +3,13 @@
 ## Version release 6.4.0.57 2026-12-30
 
 - Updated to Omada version 6.4.0.57
+  - `WARNING` v6.4 adds new upgrade requirements. Take a backup before upgrading. In short:
+  - `WARNING You must upgrade from v6.3`; 6.2 and older can't upgrade directly
+  - Devices running firmware that 6.4 no longer supports block the upgrade. The controller refuses to start, without changing your data, until you update them using 6.3
+  - The firmware upgrade port is now `8044/tcp` (it can no longer share management port `8043`, and v6.4 ignores `8043` in favor of `8044`). Default `upgrade_https_port` has been updated to `8044` for new installs; existing users should update `upgrade_https_port` to `8044` in the add-on configuration and ensure `8044/tcp` is reachable from managed devices
+- Add optional `java_max_heap_mb` and `mongodb_cache_gb` add-on options to limit memory usage
+- Fix MongoDB sometimes being force-killed on stop instead of shutting down cleanly
+- Stop the Omada Controller before MongoDB, and force-kill the controller if it has not stopped after 30 seconds (it can hang on stop in Omada 6.3)
 
 ## Version release 6.3.0.112-ha2 2026-12-05
 

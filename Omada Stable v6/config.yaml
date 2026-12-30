@@ -22,7 +22,7 @@ options:
   manage_https_port: 8043
   portal_http_port: 8088
   portal_https_port: 8843
-  upgrade_https_port: 8043
+  upgrade_https_port: 8044
   show_mongodb_logs: false
   show_server_logs: true
 schema:
@@ -36,4 +36,6 @@ schema:
   upgrade_https_port: port
   show_mongodb_logs: bool
   show_server_logs: bool
+  java_max_heap_mb: int(256,)?
+  mongodb_cache_gb: float(0.25,)?
 host_network: true
