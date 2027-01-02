@@ -1,5 +1,4 @@
 *.swp
 .DS_Store
 /backup/*
-GEMINI.md
 .vscode
