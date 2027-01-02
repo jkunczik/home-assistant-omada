@@ -1,5 +1,10 @@
 # Changelog
 
+## beta-6.5.0.7 2027-01-02
+
+- Updated to Omada version beta-6.5.0.7
+- `WARNING` If you use `enable_hass_ssl`, your certificate must not be expired and must include Extended Key Usage `serverAuth`. Otherwise v6.5 replaces it with its own self-signed certificate. Let's Encrypt certificates are not affected
+
 ## beta-6.4.0.55-ha1 2026-12-30
 
 - Check the v6.4 upgrade requirements on the first start, and refuse to start without changing your data if they are not met: your data must come from a fully started v6.3 or later, and no devices may run firmware that 6.4 no longer supports
